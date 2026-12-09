@@ -194,7 +194,7 @@ echo ""
 echo "=== Checking TLS CurvePreferences for post-quantum key exchange ==="
 CURVE_HITS=$(scan_go 'CurvePreferences\s*[:=]\s*\[\]tls\.CurveID\s*\{[^}]*\}' 20 | grep -v 'MLKEM' || true)
 if [[ -n "$CURVE_HITS" ]]; then
-    echo "WARNING [SA-GO-13]: CurvePreferences replaces Go's default and drops X25519MLKEM768 (harvest-now-decrypt-later):"
+    echo "WARNING [SA-GO-13]: CurvePreferences replaces Go's default; from Go 1.24 that drops hybrid X25519MLKEM768 (harvest-now-decrypt-later):"
     echo "$CURVE_HITS" | head -5
     WARNINGS=$((WARNINGS + 1))
 else

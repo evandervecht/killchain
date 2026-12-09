@@ -1317,7 +1317,7 @@ mechanical:
     target: "**/*.go"
     pattern: "CurvePreferences\\s*[:=]\\s*\\[\\]tls\\.CurveID\\s*\\{(?![^}]*MLKEM)[^}]*\\}"
     severity: warning
-    desc: "tls.Config CurvePreferences replaces Go's default list (1.24+) and drops hybrid post-quantum X25519MLKEM768: traffic is open to harvest-now-decrypt-later. Include tls.X25519MLKEM768 or keep the default"
+    desc: "tls.Config CurvePreferences replaces Go's default list, which from Go 1.24 includes hybrid post-quantum X25519MLKEM768: on 1.24+ this drops it, and on older Go it keeps it off after the upgrade (harvest-now-decrypt-later). Include tls.X25519MLKEM768 (Go 1.24+) or keep the default"
 
   # === RUST SECURITY CHECKS ===
   - id: SA-RS-01

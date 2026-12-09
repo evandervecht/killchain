@@ -1033,7 +1033,7 @@ signature would still be trusted: firmware, code signing and long-lived roots.
 | Signatures | FIPS 204 | ML-DSA-44/65/87 (was Dilithium) | RSA, ECDSA, Ed25519 |
 | Signatures, hash-based | FIPS 205 | SLH-DSA (was SPHINCS+) | the same, when a conservative choice is wanted |
 
-NIST IR 8547 (final, October 2026) deprecates quantum-vulnerable public-key algorithms after 2030
+[NIST IR 8547](https://csrc.nist.gov/pubs/ir/8547/final) (final, 27 October 2026) deprecates quantum-vulnerable public-key algorithms after 2030
 and disallows them after 2035. Hybrids that pair one of them with ML-KEM or ML-DSA are the
 transition path. Round 3 Kyber and Dilithium differ from the final standards and do not interoperate
 with them: liboqs and the browsers dropped them, and the `X25519Kyber768Draft00` TLS group is obsolete.

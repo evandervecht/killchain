@@ -14,6 +14,7 @@ Finding text comes from the audited code, so it is untrusted: it is embedded
 as escaped JSON and rendered with textContent only, never as HTML.
 """
 import json
+import re
 import sys
 from pathlib import Path
 
@@ -38,6 +39,13 @@ def validate(data) -> list[str]:
             errs.append(f"{fid}: verdict must be one of {', '.join(VERDICTS)}")
         if f.get("verdict") == "confirmed" and f.get("severity") not in SEVERITIES:
             errs.append(f"{fid}: confirmed needs severity ({', '.join(SEVERITIES)})")
+        # the same field rules as references/findings.schema.json
+        if "severity" in f and f["severity"] not in SEVERITIES:
+            errs.append(f"{fid}: severity must be one of {', '.join(SEVERITIES)}")
+        if "cwe" in f and not re.fullmatch(r"CWE-[0-9]+", str(f["cwe"])):
+            errs.append(f"{fid}: cwe must look like CWE-79")
+        if "cvss" in f and not str(f["cvss"]).startswith("CVSS:4.0/"):
+            errs.append(f"{fid}: cvss must be a CVSS:4.0/ vector")
         if fid in verdicts:
             errs.append(f"{fid}: duplicate id")
         verdicts[fid] = f.get("verdict")
@@ -76,6 +84,7 @@ def render(data) -> str:
 LEVEL = {"critical": "error", "high": "error", "medium": "warning", "low": "note"}
 # GitHub code scanning reads rule.properties["security-severity"] as a CVSS-like score
 SCORE = {"critical": 9.5, "high": 8.0, "medium": 5.5, "low": 2.0}
+LOCATION = re.compile(r"^(.+?):(\d+)(?:-(\d+))?(?::\d+)?$")
 
 
 def to_sarif(data) -> dict:
@@ -92,12 +101,15 @@ def to_sarif(data) -> dict:
         sev = f.get("severity") if f["verdict"] == "confirmed" else None
         if sev:
             rule["properties"]["security-severity"] = str(max(SCORE[sev], float(rule["properties"].get("security-severity", 0))))
-        path, _, line = f["location"].rpartition(":")
-        if not line.isdigit():
-            path, line = f["location"], ""
+        # file:line, file:line-end or file:line:col; anything else is a file only
+        m = LOCATION.match(f["location"])
+        path = m.group(1) if m else f["location"]
         loc = {"physicalLocation": {"artifactLocation": {"uri": path.replace("\\", "/")}}}
-        if line:
-            loc["physicalLocation"]["region"] = {"startLine": int(line)}
+        if m:
+            region = {"startLine": int(m.group(2))}
+            if m.group(3):
+                region["endLine"] = int(m.group(3))
+            loc["physicalLocation"]["region"] = region
         why = f.get("impact") or f.get("open_fact") or f.get("defeated_by") or f["class"]
         results.append({
             "ruleId": rid,

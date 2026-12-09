@@ -39,7 +39,7 @@ SAMPLE = {
         {
             "id": "SA-JS-06-001", "checkpoint": "SA-JS-06", "class": "Stored XSS",
             "cwe": "CWE-79", "verdict": "confirmed", "severity": "medium",
-            "location": "web/admin/OrderNote.jsx:19",
+            "location": "web/admin/OrderNote.jsx:19-24",
             "trace": ["app/api/orders.py:71 note stored unescaped",
                       "web/admin/OrderNote.jsx:19 dangerouslySetInnerHTML={{__html: note}}"],
             "preconditions": "Write access to an order's support note",
@@ -104,6 +104,9 @@ def sarif_failures(tmp: Path) -> list[str]:
         fails.append("sarif: unproven finding should be a warning")
     if rules.get("SA-API-01", {}).get("properties", {}).get("security-severity") != "8.0":
         fails.append("sarif: rule security-severity missing")
+    xss = by_id.get("SA-JS-06-001", {}).get("locations", [{}])[0].get("physicalLocation", {})
+    if xss.get("artifactLocation", {}).get("uri") != "web/admin/OrderNote.jsx" or xss.get("region") != {"startLine": 19, "endLine": 24}:
+        fails.append(f"sarif: line range not parsed: {xss}")
     if len(run_["properties"].get("chains", [])) != 2:
         fails.append("sarif: chains missing from run properties")
     return fails
@@ -123,6 +126,9 @@ BAD = [
     ("unknown verdict", lambda d: d["findings"][0].update(verdict="maybe")),
     ("duplicate id", lambda d: d["findings"].append(d["findings"][0])),
     ("no findings list", lambda d: d.pop("findings")),
+    ("cwe not in CWE-n form", lambda d: d["findings"][0].update(cwe="CWE-639 (IDOR)")),
+    ("cvss not a 4.0 vector", lambda d: d["findings"][0].update(cvss="8.7")),
+    ("unknown severity on an unproven finding", lambda d: d["findings"][2].update(severity="urgent")),
 ]
 
 SCHEMA_BLIND = {"chain step that is not a finding", "chain step that is refuted", "duplicate id"}
