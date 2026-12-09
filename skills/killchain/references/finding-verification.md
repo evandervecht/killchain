@@ -177,7 +177,7 @@ For a full audit, write every record and chain to one file:
 uv run scripts/dashboard.py findings.json     # writes dashboard.html next to it; without uv: python3 scripts/dashboard.py findings.json
 ```
 
-The script checks the file first (required fields, known verdicts, chain steps that exist and are not refuted) and stops with the errors if it is wrong. The dashboard is one HTML file with no external resources: verdict counts, attack chains step by step, and a filterable list of findings.
+The script checks the file first (required fields, known verdicts, chain steps that exist and are not refuted) and stops with the errors if it is wrong. The same rules, apart from chain steps and duplicate ids, are in `findings.schema.json` for platforms that read the file. `--sarif` also writes `findings.sarif` (SARIF 2.1.0) next to `findings.json`: refuted records are left out, confirmed ones map severity to the SARIF level and `security-severity`, and the chains go in the run's `properties`. The dashboard is one HTML file with no external resources: verdict counts, attack chains step by step, and a filterable list of findings.
 
 Write both files to `~/security-audit-reports/<project>/`. Put them inside the audited repository only when the user asks, and then remind them not to commit a list of open vulnerabilities.
 

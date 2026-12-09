@@ -1135,6 +1135,13 @@ mechanical:
     severity: warning
     desc: "File path from user input — path traversal risk, validate canonical path"
 
+  - id: SA-JAVA-13
+    type: regex
+    target: "**/*.java"
+    pattern: "\\b(?:Kyber|Dilithium|SPHINCSPlus)(?:ParameterSpec|Parameters|KeyPairGenerator)\\b|getInstance\\(\\s*\"(?:Kyber|Dilithium|SPHINCSPlus)\""
+    severity: warning
+    desc: "Pre-standard post-quantum algorithm (BouncyCastle Kyber/Dilithium/SPHINCSPlus): use ML-KEM, ML-DSA or SLH-DSA (FIPS 203/204/205; JDK 24+ ships ML-KEM and ML-DSA)"
+
   # === C# SECURITY CHECKS (Phase 2) ===
   - id: SA-CS-01
     type: regex
@@ -1304,6 +1311,13 @@ mechanical:
     pattern: "(password|secret|apiKey|token)\\s*[:=]\\s*\"[^\"]{8,}\""
     severity: error
     desc: "Potential hardcoded credential — use environment variables or secret manager"
+
+  - id: SA-GO-13
+    type: regex
+    target: "**/*.go"
+    pattern: "CurvePreferences\\s*[:=]\\s*\\[\\]tls\\.CurveID\\s*\\{(?![^}]*MLKEM)[^}]*\\}"
+    severity: warning
+    desc: "tls.Config CurvePreferences replaces Go's default list (1.24+) and drops hybrid post-quantum X25519MLKEM768: traffic is open to harvest-now-decrypt-later. Include tls.X25519MLKEM768 or keep the default"
 
   # === RUST SECURITY CHECKS ===
   - id: SA-RS-01
@@ -3054,6 +3068,13 @@ mechanical:
     severity: error
     desc: "SSTI: Flask render_template_string() with a dynamic template (f-string, variable, concatenation, .format(), or %-formatting) instead of a static literal"
 
+  - id: SA-PY-20
+    type: regex
+    target: "**/*.py"
+    pattern: "oqs\\.(?:KeyEncapsulation|Signature)\\(\\s*[\"'](?:Kyber|Dilithium|SPHINCS)|pqcrypto\\.(?:kem|sign)\\.(?:kyber|dilithium|sphincs)"
+    severity: warning
+    desc: "Pre-standard post-quantum algorithm (Round 3 Kyber/Dilithium/SPHINCS+): not interoperable with FIPS 203/204/205 and dropped from liboqs. Use ML-KEM, ML-DSA or SLH-DSA"
+
   # === KOTLIN LANGUAGE SECURITY (SA-KT) ===
   - id: SA-KT-01
     type: regex
@@ -3861,6 +3882,11 @@ llm_reviews:
       4. Check for proper random generation (random_bytes, not rand/mt_rand)
       5. Verify key derivation uses HKDF or similar (not plain hash)
       6. Check for sodium_memzero() usage to clear sensitive data from memory
+      7. Post-quantum readiness: list where RSA, ECDH/ECDSA, Ed25519 or DH protect secrets or
+         signatures that must hold past 2030 (harvest-now-decrypt-later). Check TLS configs keep
+         hybrid key exchange (X25519MLKEM768) enabled, that algorithms can be swapped (crypto agility),
+         and that PQC use is the FIPS 203/204/205 form (ML-KEM, ML-DSA, SLH-DSA), not draft Kyber/Dilithium.
+         Report missing PQC as hardening; see cryptography-guide.md "Post-Quantum Cryptography".
 
       Recommended: Use sodium_crypto_secretbox for symmetric encryption
     severity: error

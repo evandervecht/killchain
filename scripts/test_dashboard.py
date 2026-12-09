@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # /// script
 # requires-python = ">=3.10"
-# dependencies = []
+# dependencies = ["jsonschema"]
 # ///
 """Test the findings dashboard generator (skills/killchain/scripts/dashboard.py).
 
@@ -15,7 +15,10 @@ import sys
 import tempfile
 from pathlib import Path
 
+import jsonschema
+
 SCRIPT = Path(__file__).resolve().parent.parent / "skills/killchain/scripts/dashboard.py"
+SCHEMA = json.loads((SCRIPT.parent.parent / "references/findings.schema.json").read_text(encoding="utf-8"))
 
 SAMPLE = {
     "target": "acme-shop",
@@ -74,10 +77,36 @@ SAMPLE = {
 }
 
 
-def run(data, out: Path):
+def run(data, out: Path, *extra):
     src = out.with_suffix(".json")
     src.write_text(json.dumps(data), encoding="utf-8")
-    return subprocess.run([sys.executable, str(SCRIPT), str(src), str(out)], capture_output=True, text=True)
+    return subprocess.run([sys.executable, str(SCRIPT), str(src), str(out), *extra], capture_output=True, text=True)
+
+
+def schema_errors(data) -> list[str]:
+    return [e.message for e in jsonschema.Draft202012Validator(SCHEMA).iter_errors(data)]
+
+
+def sarif_failures(tmp: Path) -> list[str]:
+    r = run(SAMPLE, tmp / "sarif.html", "--sarif")
+    if r.returncode != 0:
+        return [f"--sarif run failed: {r.stderr}"]
+    run_ = json.loads((tmp / "sarif.sarif").read_text(encoding="utf-8"))["runs"][0]
+    by_id = {x["partialFingerprints"]["killchainFindingId"]: x for x in run_["results"]}
+    rules = {x["id"]: x for x in run_["tool"]["driver"]["rules"]}
+    fails = []
+    if "SA-PY-01-001" in by_id:
+        fails.append("sarif: refuted finding exported")
+    bola = by_id.get("SA-API-01-001", {})
+    if bola.get("level") != "error" or bola["locations"][0]["physicalLocation"]["region"]["startLine"] != 52:
+        fails.append(f"sarif: high finding mapped wrong: {bola}")
+    if by_id.get("SA-PY-03-001", {}).get("level") != "warning":
+        fails.append("sarif: unproven finding should be a warning")
+    if rules.get("SA-API-01", {}).get("properties", {}).get("security-severity") != "8.0":
+        fails.append("sarif: rule security-severity missing")
+    if len(run_["properties"].get("chains", [])) != 2:
+        fails.append("sarif: chains missing from run properties")
+    return fails
 
 
 def broken(change):
@@ -96,6 +125,8 @@ BAD = [
     ("no findings list", lambda d: d.pop("findings")),
 ]
 
+SCHEMA_BLIND = {"chain step that is not a finding", "chain step that is refuted", "duplicate id"}
+
 
 def main() -> int:
     failures = []
@@ -109,12 +140,20 @@ def main() -> int:
             failures.append("sample output is missing data or contains unescaped markup")
         elif len(sys.argv) > 1:
             out.write_text(html, encoding="utf-8")
+        if errs := schema_errors(SAMPLE):
+            failures.append(f"schema rejects the valid sample: {errs}")
         for name, change in BAD:
-            if run(broken(change), Path(tmp) / "bad.html").returncode == 0:
+            data = broken(change)
+            if run(data, Path(tmp) / "bad.html").returncode == 0:
                 failures.append(f"accepted: {name}")
+            # the schema cannot check chain steps against finding ids or duplicate ids
+            if name not in SCHEMA_BLIND and not schema_errors(data):
+                failures.append(f"schema accepted: {name}")
+        failures += sarif_failures(Path(tmp))
     for f in failures:
         print(f"FAIL {f}")
-    print(f"{1 + len(BAD) - len(failures)}/{1 + len(BAD)} dashboard tests passed")
+    total = 3 + 2 * len(BAD) - len(SCHEMA_BLIND)  # sample, schema sample, sarif
+    print(f"{total - len(failures)}/{total} dashboard tests passed" if not failures else f"{len(failures)} failure(s)")
     return 1 if failures else 0
 
 

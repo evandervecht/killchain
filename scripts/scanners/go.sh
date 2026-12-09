@@ -188,6 +188,19 @@ else
     echo "OK: Logging practices look acceptable"
 fi
 
+# === SA-GO-13: explicit CurvePreferences without hybrid post-quantum key exchange ===
+# shortcut: line-based, a list split over several lines is missed; checkpoints.yaml has the multi-line regex
+echo ""
+echo "=== Checking TLS CurvePreferences for post-quantum key exchange ==="
+CURVE_HITS=$(scan_go 'CurvePreferences\s*[:=]\s*\[\]tls\.CurveID\s*\{[^}]*\}' 20 | grep -v 'MLKEM' || true)
+if [[ -n "$CURVE_HITS" ]]; then
+    echo "WARNING [SA-GO-13]: CurvePreferences replaces Go's default and drops X25519MLKEM768 (harvest-now-decrypt-later):"
+    echo "$CURVE_HITS" | head -5
+    WARNINGS=$((WARNINGS + 1))
+else
+    echo "OK: No classical-only CurvePreferences detected"
+fi
+
 # === Check dependencies for vulnerabilities ===
 echo ""
 echo "=== Checking Dependencies ==="

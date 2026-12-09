@@ -19,10 +19,10 @@ What the skill checks, by language, framework and platform.
 
 | | |
 |---|---|
-| Checkpoints | 565 (525 mechanical + 40 LLM review) |
+| Checkpoints | 568 (528 mechanical + 40 LLM review) |
 | Reference files | 86 |
 | Scanner modules | 32 |
-| Eval fixtures | 552 |
+| Eval fixtures | 558 |
 | Languages | 15 |
 | Frameworks | 26 |
 | Cloud providers | 3 (AWS, GCP, Azure) |
