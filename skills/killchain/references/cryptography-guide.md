@@ -1,4 +1,8 @@
-# Cryptography Guide for PHP
+# Cryptography Guide
+
+Code examples are PHP (libsodium). The mistakes, key management and envelope encryption apply to every
+language; the "Post-Quantum Cryptography" section is written for every language. For a review in any
+language, see SA-LLM-23 and SA-LLM-39 in `checkpoints.yaml`.
 
 ## PHP Sodium Functions Reference
 

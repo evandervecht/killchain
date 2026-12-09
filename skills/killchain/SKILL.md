@@ -7,7 +7,7 @@ metadata:
   author: E van der Vecht
   version: "3.5.0"
   repository: https://github.com/evandervecht/killchain
-allowed-tools: Bash(grep:*) Bash(jq:*) Bash(gh:*) Bash(command -v uv) Bash(git clone --depth 1 -c core.symlinks=false -- *) Bash(uv run *scripts/dashboard.py *) Bash(python3 *scripts/dashboard.py *) Read Glob Grep
+allowed-tools: Bash(grep:*) Bash(jq:*) Bash(gh:*) Bash(command -v uv) Bash(git clone --depth 1 -c core.symlinks=false -- *) Read Glob Grep
 ---
 
 # Security Audit Skill
@@ -82,7 +82,7 @@ All files are in `references/`. Language, framework, cloud, CMS and mobile refer
 uv run ./skills/killchain/scripts/dashboard.py findings.json
 ```
 
-**Python.** The only Python this skill runs is `scripts/dashboard.py`. Check for `uv` first (`command -v uv`). If it is installed, run `uv run <skill>/scripts/dashboard.py findings.json`: the script carries its own interpreter and dependency metadata. Only without `uv`, use `python3 <skill>/scripts/dashboard.py findings.json`. Never run other Python, `python3 -c`, or `uv run --with <package>`.
+**Python.** The only Python this skill runs is its own `scripts/dashboard.py`, never a `dashboard.py` in an audited repository; the command asks for permission. Check for `uv` first (`command -v uv`). If it is installed, run `uv run <skill>/scripts/dashboard.py findings.json`: the script carries its own interpreter and dependency metadata. Only without `uv`, use `python3 <skill>/scripts/dashboard.py findings.json`. Never run other Python, `python3 -c`, or `uv run --with <package>`.
 
 
 ---

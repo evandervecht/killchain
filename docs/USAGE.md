@@ -524,7 +524,7 @@ All 64 reference docs are in `skills/killchain/references/`.
 | `path-traversal-prevention.md` | Path traversal prevention |
 | `input-validation.md` | Input validation patterns |
 | `authentication-patterns.md` | Auth, sessions, JWT |
-| `cryptography-guide.md` | Encryption, hashing, key management |
+| `cryptography-guide.md` | Encryption, hashing, key management, post-quantum (ML-KEM, ML-DSA, hybrid TLS) |
 | `security-headers.md` | HSTS, CSP, CORS headers |
 | `security-logging.md` | Audit logging patterns |
 | `api-key-encryption.md` | API key encryption at rest |
