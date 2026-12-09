@@ -3,7 +3,7 @@
 Maps HIPAA Security Rule (45 CFR Part 164, Subpart C) requirements to killchain checkpoints. Use this reference when auditing applications that create, receive, maintain, or transmit electronic protected health information (ePHI). Checkpoints prefixed with LIVE-* are runtime/dynamic checks; all others are static analysis checkpoints defined in checkpoints.yaml.
 
 **Regulation:** HIPAA Security Rule (45 CFR 164.302-164.318)
-**Scope:** Technical safeguards, administrative safeguards (security-relevant), and organizational requirements mapped to 408 security checkpoints
+**Scope:** Technical safeguards, administrative safeguards (security-relevant), and organizational requirements mapped to 592 security checkpoints
 
 ---
 
@@ -15,32 +15,32 @@ Implement technical policies and procedures for electronic information systems t
 
 | HIPAA Spec | Type | Description | Related Checkpoints | Coverage |
 |---|---|---|---|---|
-| 164.312(a)(2)(i) | Required | Unique User Identification | SA-AWS-03 (wildcard principals), SA-GCP-02 (allUsers/allAuthenticatedUsers), SA-AZURE-02 (role scope) | **Partial** -- cloud IAM checks |
+| 164.312(a)(2)(i) | Required | Unique User Identification | SA-AWS-03 (wildcard principals), SA-GCP-03 (allUsers/allAuthenticatedUsers), SA-AZURE-02 (role scope) | **Partial** -- cloud IAM checks |
 | 164.312(a)(2)(ii) | Required | Emergency Access Procedure | None | **None** -- procedural control |
-| 164.312(a)(2)(iii) | Addressable | Automatic Logoff | SA-DJANGO-06 (session config), SA-FLASK-04 (session timeout), SA-RAILS-06 (session management), SA-EXPRESS-05 (session config) | **Partial** -- framework session configuration |
-| 164.312(a)(2)(iv) | Addressable | Encryption and Decryption | SA-AWS-05/SA-AWS-06 (S3 encryption), SA-AZURE-03 (Blob access), SA-GCP-03 (GCS access), SA-23/SA-24 (weak hashing), SA-PY-07 (weak crypto), SA-JAVA-07, SA-CS-07, SA-GO-07, SA-RS-07, SA-RB-07 (language-specific weak crypto) | **Good** -- encryption configuration and weak crypto detection |
+| 164.312(a)(2)(iii) | Addressable | Automatic Logoff | SA-EXPRESS-04 (session cookie configuration) | **Low** -- session cookie settings only; no timeout or logoff check |
+| 164.312(a)(2)(iv) | Addressable | Encryption and Decryption | SA-AWS-05/SA-AWS-06 (S3 public access), SA-AZURE-03 (Blob access), SA-GCP-04/SA-GCP-05 (GCS access), SA-AWS-10 (KMS rotation), SA-23/SA-24 (weak hashing), SA-PY-09, SA-JAVA-08, SA-JAVA-10, and similar per language (SA-CS-06, SA-NODE-12, SA-RB-12) | **Good** -- storage exposure, key rotation and weak crypto detection |
 
 **Framework-Specific Authentication Checkpoints:**
 
 | Framework | Checkpoint | What It Checks |
 |---|---|---|
-| Spring | SA-SPRING-01 | Security filter chain configuration |
-| ASP.NET | SA-DOTNET-01 | Authentication middleware |
-| Django | SA-DJANGO-01 | Authentication views and backends |
-| Rails | SA-RAILS-01 | Authentication implementation |
-| Express | SA-EXPRESS-01 | Auth middleware presence |
-| NestJS | SA-NEST-01 | Guard-based authentication |
-| Flask | SA-FLASK-01 | Login management |
-| FastAPI | SA-FASTAPI-01 | OAuth2/JWT dependency injection |
-| Gin | SA-GIN-01 | Auth middleware |
-| Blazor | SA-BLAZOR-01 | Authentication state provider |
+| Spring | SA-SPRING-01 | permitAll scope in the security filter chain |
+| ASP.NET | SA-DOTNET-01 | Authentication middleware ordering |
+| Django | SA-20 | No framework-specific checkpoint; authentication covered by the LLM review |
+| Rails | SA-20 | No framework-specific checkpoint; authentication covered by the LLM review |
+| Express | SA-EXPRESS-05 | Rate limiting on auth endpoints |
+| NestJS | SA-NEST-01 | AuthGuard ordering before RolesGuard |
+| Flask | SA-20 | No framework-specific checkpoint; authentication covered by the LLM review |
+| FastAPI | SA-FASTAPI-01, SA-FASTAPI-06 | Missing Depends() authentication, OAuth2/JWT implementation issues |
+| Gin | SA-GIN-01 | Auth middleware ordering |
+| Blazor | SA-BLAZOR-01 | Server-side [Authorize] enforcement |
 
 **IAM/Authorization Checkpoints:**
 
 | Provider | Checkpoints | What They Check |
 |---|---|---|
 | AWS | SA-AWS-01, SA-AWS-02, SA-AWS-03, SA-AWS-04, SA-AWS-08 | Wildcard actions, AssumeRole conditions, wildcard principals, PassRole scope, admin policy attachment |
-| GCP | SA-GCP-01, SA-GCP-02 | Primitive roles, public access (allUsers) |
+| GCP | SA-GCP-01, SA-GCP-03 | Primitive roles, public access (allUsers/allAuthenticatedUsers) |
 | Azure | SA-AZURE-01, SA-AZURE-02 | Contributor scope, role assignments |
 
 #### Gaps
@@ -56,28 +56,25 @@ Implement hardware, software, and/or procedural mechanisms that record and exami
 
 | HIPAA Spec | Type | Description | Related Checkpoints | Coverage |
 |---|---|---|---|---|
-| 164.312(b) | Required | Audit controls implemented | SA-AWS-11 (CloudTrail config), SA-GCP-07 (audit logging), SA-AZURE-07 (diagnostic logging) | **Good** -- cloud audit log configuration |
+| 164.312(b) | Required | Audit controls implemented | SA-AWS-11 (CloudTrail config), SA-GCP-10 (audit log exemptions), SA-AZURE-09 (diagnostic logging) | **Good** -- cloud audit log configuration |
 
 **Cloud Audit Logging Checkpoints:**
 
 | Provider | Checkpoint | What It Checks |
 |---|---|---|
 | AWS | SA-AWS-11 | CloudTrail multi-region trails, log file validation enabled |
-| GCP | SA-GCP-07 | Audit log sink configuration |
-| Azure | SA-AZURE-07 | Diagnostic settings enabled |
+| GCP | SA-GCP-10 | Audit log exemptions |
+| Azure | SA-AZURE-09 | Diagnostic settings present |
 
 **Application Logging Checkpoints:**
 
 | Framework | Checkpoint | What It Checks |
 |---|---|---|
-| Spring | SA-SPRING-06 | Logging configuration (logback/log4j) |
-| Django | SA-DJANGO-07 | Django logging framework setup |
-| Rails | SA-RAILS-07 | Rails logger configuration |
-| Express | SA-EXPRESS-06 | Logging middleware (morgan/winston) |
-| NestJS | SA-NEST-06 | Logger module configuration |
-| Flask | SA-FLASK-06 | Flask logging setup |
-| FastAPI | SA-FASTAPI-06 | Logging configuration |
-| Gin | SA-GIN-06 | Gin logger middleware |
+| Go | SA-GO-09 | Unstructured logging (use log/slog for security events) |
+| PHP | SA-48 | Log injection from unsanitized user input |
+| Elixir | SA-EX-04 | Secrets passed to Logger or inspect |
+| Android | SA-ANDROID-10 | Sensitive data in log output |
+| iOS | SA-IOS-10 | Sensitive data in NSLog |
 
 #### Gaps
 - No ePHI access logging verification (who accessed what patient data)
@@ -101,13 +98,13 @@ Implement policies and procedures to protect ePHI from improper alteration or de
 
 | Attack Vector | Checkpoints | Languages/Frameworks |
 |---|---|---|
-| SQL Injection | SA-10, SA-11, SA-12 (PHP superglobals), SA-JS-01, SA-PY-01, SA-JAVA-01, SA-CS-01, SA-GO-01, SA-RS-01, SA-RB-01 | All supported languages |
-| XSS | SA-13 (PHP echo), SA-JS-03, SA-REACT-01, SA-VUE-01, SA-ANG-01, SA-NEXT-01 | PHP, JS, all frontend frameworks |
-| Command Injection | SA-25 through SA-28 (PHP), SA-JS-05, SA-PY-05, SA-JAVA-05, SA-RB-05, SA-NODE-05 | All backend languages |
-| Deserialization | SA-21, SA-22 (PHP), SA-PY-06, SA-JAVA-06, SA-CS-06, SA-RB-06, SA-NODE-06 | All backend languages |
-| XXE | SA-08, SA-08b, SA-09 (PHP), SA-JAVA-08, SA-CS-08, SA-PY-08 | PHP, Java, C#, Python |
-| Path Traversal | SA-JS-04, SA-PY-04, SA-JAVA-04, SA-NODE-04, SA-GO-04, SA-RB-04 | All backend languages |
-| SSRF | SA-JS-09, SA-PY-09, SA-JAVA-09, SA-NODE-09, SA-GO-09 | All backend languages |
+| SQL Injection | SA-17 (prepared statements review), SA-PY-07, SA-PY-08, SA-JAVA-05, SA-CS-03, SA-GO-03, SA-RS-06, SA-RB-07, SA-DJANGO-01 | Most backend languages; JavaScript/Node has no SQL checkpoint |
+| XSS | SA-13 (PHP echo), SA-JS-02, SA-JS-03, SA-REACT-01, SA-VUE-01, SA-ANG-01, SA-FE-01 | PHP, JS, all frontend frameworks |
+| Command Injection | SA-25 through SA-28 (PHP), SA-PY-04, SA-PY-05, SA-JAVA-07, SA-CS-05, SA-GO-04, SA-RB-03, SA-NODE-01 | All backend languages |
+| Deserialization | SA-21, SA-22 (PHP), SA-PY-01, SA-PY-06, SA-JAVA-01, SA-CS-01, SA-RB-04, SA-RB-05 | All backend languages |
+| XXE | SA-08, SA-08b, SA-09 (PHP), SA-JAVA-06, SA-CS-04, SA-PY-13 | PHP, Java, C#, Python |
+| Path Traversal | SA-53, SA-54 (PHP), SA-NODE-02, SA-JAVA-12, SA-GO-05, SA-RS-08, SA-RAILS-05 | All backend languages |
+| SSRF | SA-JAVA-11, SA-GO-08, SA-NODE-15, SA-RB-10, SA-LARAVEL-07 | All backend languages |
 | Code Injection | SA-37, SA-38, SA-39 (PHP eval/assert/preg_replace) | PHP-specific |
 
 #### Gaps
@@ -123,15 +120,15 @@ Implement procedures to verify that a person or entity seeking access to ePHI is
 
 | HIPAA Spec | Type | Description | Related Checkpoints | Coverage |
 |---|---|---|---|---|
-| 164.312(d) | Required | Person/entity authentication | All auth checkpoints (SA-SPRING-01, SA-DOTNET-01, SA-DJANGO-01, etc.), SA-23/SA-24 (password hashing), SA-AWS-02 (MFA conditions) | **Good** -- authentication implementation checks |
+| 164.312(d) | Required | Person/entity authentication | All auth checkpoints (SA-SPRING-01, SA-DOTNET-01, SA-FASTAPI-06, SA-NEST-01, etc.), SA-23/SA-24 (password hashing), SA-AWS-02 (MFA conditions) | **Good** -- authentication implementation checks |
 
 **Authentication Strength Checkpoints:**
 
 | Category | Checkpoints | What They Check |
 |---|---|---|
-| Weak Password Hashing | SA-23 (md5), SA-24 (sha1), SA-PY-07, SA-JAVA-07, SA-CS-07, SA-GO-07, SA-RS-07, SA-RB-07 | Insecure hash algorithms for passwords |
-| Insecure Randomness | SA-29, SA-30 (PHP rand/mt_rand), SA-JS-07, SA-PY-10 | Weak token/session generation |
-| Hardcoded Credentials | SA-04, SA-05, SA-06 (PHP), SA-AWS-07 (Lambda), SA-AWS-12 (IaC), SA-SEC-01 through SA-SEC-04 | Secrets in source code |
+| Weak Password Hashing | SA-23 (md5), SA-24 (sha1), SA-PY-09, SA-JAVA-08, SA-CS-06, SA-RB-12, SA-NODE-12, SA-IOS-08, SA-LARAVEL-06 | Insecure hash algorithms for passwords |
+| Insecure Randomness | SA-29, SA-30 (PHP rand/mt_rand), SA-JS-05, SA-NODE-08, SA-JAVA-09 | Weak token/session generation |
+| Hardcoded Credentials | SA-04, SA-05, SA-06 (PHP), SA-AWS-07 (Lambda), SA-AWS-12 (IaC), SA-SEC-01 through SA-SEC-03 | Secrets in source code |
 | MFA Conditions | SA-AWS-02 (AssumeRole without MFA condition) | Cloud IAM MFA enforcement |
 
 #### Gaps
@@ -148,43 +145,43 @@ Implement technical security measures to guard against unauthorized access to eP
 
 | HIPAA Spec | Type | Description | Related Checkpoints | Coverage |
 |---|---|---|---|---|
-| 164.312(e)(2)(i) | Addressable | Integrity controls for transmission | LIVE-TLS-01 (TLS version), LIVE-TLS-02 (cipher suites), SA-SC-01/SA-SC-02 (dependency integrity) | **Good** -- TLS and integrity checks |
-| 164.312(e)(2)(ii) | Addressable | Encryption for transmission | LIVE-TLS-01, LIVE-TLS-02, LIVE-TLS-03 (cert validity), LIVE-HDR-HSTS, SA-IOS-02 (ATS bypass), SA-ANDROID-08 (cleartext traffic) | **Good** -- comprehensive TLS validation |
+| 164.312(e)(2)(i) | Addressable | Integrity controls for transmission | LIVE-TLS-VERSION (TLS version), LIVE-TLS-NOSSL (no HTTPS) | **Partial** -- runtime TLS version and HTTPS checks; no cipher-suite check |
+| 164.312(e)(2)(ii) | Addressable | Encryption for transmission | LIVE-TLS-VERSION, LIVE-TLS-NOSSL, LIVE-HDR-HSTS, SA-IOS-02 (ATS bypass), SA-ANDROID-05 (cleartext traffic) | **Good** -- TLS version, HTTPS and HSTS validation; no certificate-validity check |
 
 **Security Header Checkpoints (Transmission Protection):**
 
 | Header | Checkpoint | Purpose |
 |---|---|---|
 | HSTS | LIVE-HDR-HSTS | Force HTTPS connections |
-| CSP | LIVE-HDR-CSP, SA-FE-03 | Prevent unauthorized script execution |
-| X-Content-Type-Options | LIVE-HDR-XCTO | Prevent MIME sniffing |
-| X-Frame-Options | LIVE-HDR-XFO | Prevent clickjacking |
-| Referrer-Policy | LIVE-HDR-RP | Control referrer information leakage |
+| CSP | LIVE-HDR-CSP, SA-LLM-24 | Prevent unauthorized script execution |
+| X-Content-Type-Options | LIVE-HDR-XCONTENTTYPEOPTIONS | Prevent MIME sniffing |
+| X-Frame-Options | LIVE-HDR-XFRAMEOPTIONS | Prevent clickjacking |
+| Referrer-Policy | LIVE-HDR-REFERRERPOLICY | Control referrer information leakage |
 
 **Framework TLS/Security Configuration:**
 
 | Framework | Checkpoint | What It Checks |
 |---|---|---|
-| Django | SA-DJANGO-05 | SECURE_SSL_REDIRECT, SECURE_HSTS_SECONDS |
-| Rails | SA-RAILS-05 | force_ssl configuration |
-| Express | SA-EXPRESS-04 | Helmet middleware (security headers) |
-| Next.js | SA-NEXT-04 | Security headers in next.config.js |
-| Nuxt | SA-NUXT-04 | Security headers configuration |
-| Spring | SA-SPRING-04 | HTTPS redirect, HSTS configuration |
-| ASP.NET | SA-DOTNET-04 | HTTPS redirection middleware |
+| Express | SA-EXPRESS-01 | Helmet middleware ordering (security headers) |
+| Go | SA-GO-06, SA-GO-11 | TLS verification disabled, TLS 1.0/1.1 |
+| Kotlin | SA-KT-04, SA-KT-05 | Trust-all TrustManager, always-true HostnameVerifier |
+| Swift | SA-SWIFT-05, SA-SWIFT-06 | ATS disabled, blanket server-trust acceptance |
+| Dart/Flutter | SA-DART-02, SA-FLUTTER-03 | badCertificateCallback accepting any certificate |
+| Shell | SA-SH-03 | curl -k / wget --no-check-certificate |
+| Runtime (any stack) | LIVE-TLS-NOSSL, LIVE-TLS-VERSION | No HTTPS, outdated TLS version |
 | iOS | SA-IOS-02 | App Transport Security (ATS) bypass detection |
-| Android | SA-ANDROID-08 | android:usesCleartextTraffic detection |
+| Android | SA-ANDROID-05 | Cleartext traffic allowed (usesCleartextTraffic) |
 
 **Cookie Security (Session Transmission):**
 
 | Framework | Checkpoint | What It Checks |
 |---|---|---|
 | PHP | SA-33 | Direct $_COOKIE access |
-| Django | SA-DJANGO-06 | SESSION_COOKIE_SECURE, SESSION_COOKIE_HTTPONLY |
-| Flask | SA-FLASK-04 | Session cookie configuration |
-| Rails | SA-RAILS-06 | Cookie security settings |
-| Express | SA-EXPRESS-05 | Cookie middleware configuration |
-| Spring | SA-SPRING-05 | Cookie security attributes |
+| Express | SA-EXPRESS-04 | Session cookie secret, httpOnly and secure flags |
+| Ktor | SA-KTOR-08 | Session cookie with secure=false or httpOnly=false |
+| Actix / Axum | SA-ACTIX-06, SA-AXUM-06 | Cookie built with .secure(false) |
+| Play / Vapor | SA-PLAY-05, SA-VAPOR-06 | Session cookie without Secure / HttpOnly |
+| Runtime (any stack) | LIVE-COOKIE-SECURE, LIVE-COOKIE-HTTPONLY, LIVE-COOKIE-SAMESITE | Cookie flags on live responses |
 
 #### Gaps
 - No VPN/IPSec configuration checks
@@ -202,21 +199,21 @@ Implement policies and procedures to prevent, detect, contain, and correct secur
 
 | HIPAA Spec | Type | Description | Related Checkpoints | Coverage |
 |---|---|---|---|---|
-| 164.308(a)(1)(ii)(A) | Required | Risk Analysis | All 408 checkpoints collectively; CVSS scoring (cvss-scoring.md); CWE Top 25 (cwe-top25.md); OWASP Top 10 (owasp-top10.md) | **Good** -- automated risk identification |
+| 164.308(a)(1)(ii)(A) | Required | Risk Analysis | All 592 checkpoints collectively; CVSS scoring (cvss-scoring.md); CWE Top 25 (cwe-top25.md); OWASP Top 10 (owasp-top10.md) | **Good** -- automated risk identification |
 | 164.308(a)(1)(ii)(B) | Required | Risk Management | SA-DEP-01 through SA-DEP-03 (vulnerability management), SA-14/SA-15 (Dependabot), SA-SC-01/SA-SC-02 (supply chain) | **Partial** -- identification only, not remediation tracking |
 | 164.308(a)(1)(ii)(C) | Required | Sanction Policy | None | **None** -- organizational control |
-| 164.308(a)(1)(ii)(D) | Required | Information System Activity Review | SA-AWS-11, SA-GCP-07, SA-AZURE-07 (audit logs) | **Partial** -- log configuration, not review process |
+| 164.308(a)(1)(ii)(D) | Required | Information System Activity Review | SA-AWS-11, SA-GCP-10, SA-AZURE-09 (audit logs) | **Partial** -- log configuration, not review process |
 
 **Vulnerability Scanning Checkpoints:**
 
 | Category | Checkpoints | What They Check |
 |---|---|---|
-| Dependency CVEs | SA-DEP-01 (trivy), SA-DEP-02 (severity filter), SA-DEP-03 (SBOM) | Known vulnerabilities in dependencies |
-| SAST | SA-SAST-01 (semgrep), SA-SAST-02 (custom rules) | Static code analysis |
-| Secret Scanning | SA-SEC-01 through SA-SEC-04 (key patterns), SA-02/SA-03 (env files) | Leaked credentials |
+| Dependency CVEs | SA-DEP-01 (Dependabot/Renovate), SA-DEP-02 (CI vulnerability scan), SA-07 (composer audit) | Known vulnerabilities in dependencies |
+| SAST | SA-SAST-02 (semgrep), SA-SAST-01 (PHPStan) | Static code analysis |
+| Secret Scanning | SA-SEC-01 through SA-SEC-03 (key patterns), SA-02/SA-03 (env files) | Leaked credentials |
 | Supply Chain | SA-SC-01, SA-SC-02 | Dependency integrity and provenance |
 | Deep Scanning | SA-16 through SA-20 | Multi-pass analysis with LLM augmentation |
-| CI Integration | SA-07 (composer audit), SA-SAST-01 (semgrep in CI) | Per-commit scanning |
+| CI Integration | SA-07 (composer audit), SA-SAST-02 (semgrep in CI) | Per-commit scanning |
 
 ### 164.308(a)(3) -- Workforce Security (Required)
 
@@ -238,10 +235,10 @@ Implement policies and procedures to prevent, detect, contain, and correct secur
 
 | HIPAA Spec | Type | Description | Related Checkpoints | Coverage |
 |---|---|---|---|---|
-| 164.308(a)(5)(ii)(A) | Addressable | Security Reminders | SA-AI-01 through SA-AI-04 (AI security), SA-LLM-21 through SA-LLM-38 (code review guidance) | **Partial** -- in-context security guidance |
+| 164.308(a)(5)(ii)(A) | Addressable | Security Reminders | SA-AI-01 through SA-AI-04 (AI security), SA-LLM-21 through SA-LLM-43 (code review guidance) | **Partial** -- in-context security guidance |
 | 164.308(a)(5)(ii)(B) | Addressable | Protection from Malicious Software | SA-DEP-01 through SA-DEP-03 (dependency scanning), SA-SAST-01/SA-SAST-02 | **Partial** -- code-level only |
-| 164.308(a)(5)(ii)(C) | Addressable | Log-in Monitoring | SA-SPRING-02 (brute force), SA-EXPRESS-05 (rate limiting) | **Low** |
-| 164.308(a)(5)(ii)(D) | Addressable | Password Management | SA-23/SA-24 (hashing), SA-SPRING-02, SA-DOTNET-02 | **Low** |
+| 164.308(a)(5)(ii)(C) | Addressable | Log-in Monitoring | SA-EXPRESS-05 (rate limiting on auth endpoints), SA-LLM-29 | **Low** |
+| 164.308(a)(5)(ii)(D) | Addressable | Password Management | SA-23/SA-24 (hashing), SA-LARAVEL-06 | **Low** |
 
 ### 164.308(a)(6) -- Security Incident Procedures (Required)
 
@@ -303,4 +300,4 @@ For full HIPAA Security Rule compliance, supplement killchain with:
 
 | Date | Version | Changes |
 |---|---|---|
-| 2026-03-31 | 1.0.0 | Initial HIPAA Security Rule compliance mapping for 408 checkpoints |
+| 2026-03-31 | 1.0.0 | Initial HIPAA Security Rule compliance mapping for 592 checkpoints |

@@ -5,14 +5,14 @@ license: "MIT. See LICENSE-MIT"
 compatibility: "Requires grep, jq, gh CLI. uv or Python 3.10+ for the dashboard."
 metadata:
   author: E van der Vecht
-  version: "3.5.0"
+  version: "3.6.0"
   repository: https://github.com/evandervecht/killchain
 allowed-tools: Bash(grep:*) Bash(jq:*) Bash(gh:*) Bash(command -v uv) Bash(git clone --depth 1 -c core.symlinks=false -- *) Read Glob Grep
 ---
 
 # Security Audit Skill
 
-Security audits for any project: OWASP Top 10, CWE Top 25 2025 and CVSS v4.0, with 569+ checkpoints and 85 reference guides across 15 languages, 26 frameworks, IaC, Kubernetes, GitHub Actions, APIs, frontend and AI/LLM agents. Load references on demand; never load them all.
+Security audits for any project: OWASP Top 10, CWE Top 25 2025 and CVSS v4.0, with 592 checkpoints and 99 reference guides across 15 languages, 26 frameworks, IaC, Kubernetes, GitHub Actions, APIs, frontend and AI/LLM agents. Load references on demand; never load them all.
 
 ## Modes
 
@@ -37,7 +37,7 @@ Scanner hits, checkpoint matches and review notes are candidates, not findings. 
 **Mode.** A security question, or a review of one file or one finding, is guidance: answer from the matching references and write no files. A request to audit a project is a full audit: run every step below.
 
 1. **Detect.** Identify the stack with `stack-detection.md` and load only the matching references plus `owasp-top10.md` and `cwe-top25.md`. Run the dispatcher and the checkpoints for the detected stack. Note the entry points and who may call them.
-2. **Hunt.** Split the project into areas (one per service or stack, plus access control, secrets and dependencies, and IaC/CI where present). With subagents, start one hunter per area in parallel; without them, review the areas one by one. Hunters return candidates only.
+2. **Hunt.** Split the project into areas (one per service or stack, plus access control, secrets and dependencies, and IaC/CI where present). With subagents, start one hunter per area in parallel; without them, review the areas one by one. Give hunters the deep-class reference for their area when it applies (`resource-exhaustion.md` for servers and parsers, `protocols-and-rpc.md` for proxies, gRPC, brokers, webhooks and WebSockets, `tenant-isolation.md` for multi-tenant data, `memory-safety-and-ipc.md` for unsafe code, Electron and local sockets). Hunters return candidates only.
 3. **Triage.** Drop fixture, test, vendored and generated paths; merge duplicates; report pure hygiene issues as `hardening`.
 4. **Verify.** Hand each remaining candidate to a fresh subagent, in parallel (or a separate pass after hunting), with only the claim, never the hunter's reasoning. The verifier follows the refutation checklist and returns `confirmed`, `unproven`, `refuted` or `hardening`.
 5. **Score.** CVSS v4.0 (`cvss-scoring.md`) and a severity for `confirmed` only.
@@ -56,12 +56,13 @@ All files are in `references/`. Language, framework, cloud, CMS and mobile refer
 - **Vulnerability Prevention**: `xxe-prevention.md`, `deserialization-prevention.md`, `path-traversal-prevention.md`, `file-upload-security.md`, `input-validation.md`, `api-key-encryption.md`
 - **Secure Architecture**: `authentication-patterns.md`, `security-headers.md`, `security-logging.md`, `cryptography-guide.md` (incl. post-quantum: ML-KEM/ML-DSA, hybrid TLS)
 - **Modern Threats**: `modern-attacks.md`, `cve-patterns.md`, `cve-database.md`
+- **Deep Bug Classes**: `resource-exhaustion.md`, `protocols-and-rpc.md`, `tenant-isolation.md`, `memory-safety-and-ipc.md` (unsafe code in supported languages; no C/C++)
 - **DevSecOps**: `ci-security-pipeline.md`, `supply-chain-security.md`, `automated-scanning.md` (semgrep, trivy, gitleaks)
 - **Incident Response**: `supply-chain-incident-response.md` (GitHub Actions supply chain compromises)
 - **Infrastructure**: `iac-security.md` (Dockerfile, Compose, Terraform), `kubernetes-security.md`, `github-actions-security.md`
 - **API and Frontend**: `api-security.md` (OWASP API Top 10), `graphql-security.md`, `frontend-security.md` (DOM XSS, SRI, CORS, postMessage, storage)
 - **AI/LLM Security**: `llm-security.md` (OWASP LLM Top 10 2025, agent/skill/MCP auditing), `agent-skill-scan.md` (vetting one agent skill or MCP server: finding its code, what to check, verdict format)
-- **Compliance**: `compliance-gdpr.md`, `compliance-hipaa.md`, `compliance-iso27001.md`, `compliance-nist-csf.md`, `compliance-pci-dss.md`, `compliance-soc2.md`, `compliance-eu-ai-act.md`
+- **Compliance**: `compliance-gdpr.md`, `compliance-hipaa.md`, `compliance-iso27001.md`, `compliance-nist-csf.md`, `compliance-pci-dss.md`, `compliance-soc2.md`, `compliance-eu-ai-act.md`, `compliance-nis2.md`, `compliance-dora.md`, `compliance-cra.md`, `compliance-nist-800-53.md`, `compliance-cis-controls.md`, `compliance-iso42001.md`, `compliance-iso27701.md`, `compliance-bio.md`, `compliance-nen7510.md`
 
 ## Scripts
 

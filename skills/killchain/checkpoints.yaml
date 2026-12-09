@@ -3755,6 +3755,181 @@ mechanical:
     severity: warning
     desc: "Session cookie with isSecure: false or isHTTPOnly: false enables theft over HTTP or via XSS \u2014 set both true in the cookie factory"
 
+  # === DEEP BUG CLASSES: resource exhaustion, protocols/RPC, tenant isolation, memory safety/IPC ===
+  # === DOS / PROTOCOL CHECKS ===
+
+  # scanner: scripts/scanners/go.sh
+  # grep -E: \bhttp\.ListenAndServe(TLS)?\s*\(
+  - id: SA-GO-14
+    type: regex
+    target: "**/*.go"
+    pattern: "\\bhttp\\.ListenAndServe(TLS)?\\s*\\("
+    severity: warning
+    desc: "http.ListenAndServe has no way to set timeouts, so slowloris clients hold connections open. Build an http.Server with ReadHeaderTimeout, ReadTimeout, WriteTimeout and IdleTimeout"
+
+  # scanner: none, multi-line only (struct literal spans lines; stops at the first nested closing brace)
+  - id: SA-GO-15
+    type: regex
+    target: "**/*.go"
+    pattern: "http\\.Server\\s*\\{(?![^}]*Read(Header)?Timeout)[^}]*\\}"
+    severity: warning
+    desc: "http.Server literal without ReadHeaderTimeout or ReadTimeout is open to slowloris. Set ReadHeaderTimeout (and ReadTimeout, WriteTimeout, IdleTimeout)"
+
+  # scanner: scripts/scanners/go.sh
+  # grep -E: (io|ioutil)\.ReadAll\(\s*(r|req|request)\.Body\s*\)
+  #   file-level exclusion cannot be expressed on one line: list matching files, then drop those where `grep -q MaxBytesReader` hits
+  - id: SA-GO-16
+    type: regex
+    target: "**/*.go"
+    pattern: "^(?![\\s\\S]*MaxBytesReader)[\\s\\S]*?(io|ioutil)\\.ReadAll\\(\\s*(r|req|request)\\.Body\\s*\\)"
+    severity: warning
+    desc: "io.ReadAll on the request body with no http.MaxBytesReader in the file: an unbounded body is buffered in memory. Wrap r.Body with http.MaxBytesReader first"
+
+  # scanner: scripts/scanners/go.sh
+  # grep -E: grpc\.WithInsecure\(\)|insecure\.NewCredentials\(\)
+  - id: SA-GO-17
+    type: regex
+    target: "**/*.go"
+    pattern: "grpc\\.WithInsecure\\(\\)|insecure\\.NewCredentials\\(\\)"
+    severity: warning
+    desc: "gRPC client without transport security. Use credentials.NewTLS (or mTLS) unless the target is localhost or a mesh sidecar that terminates mTLS"
+
+  # scanner: scripts/scanners/python.sh
+  # grep -E: grpc\.(aio\.)?insecure_channel\(|\.add_insecure_port\(
+  - id: SA-PY-21
+    type: regex
+    target: "**/*.py"
+    pattern: "grpc\\.(aio\\.)?insecure_channel\\(|\\.add_insecure_port\\("
+    severity: warning
+    desc: "gRPC channel or server port without TLS. Use grpc.secure_channel / add_secure_port (mTLS between services); plaintext is only for localhost or a mesh sidecar"
+
+  # scanner: scripts/scanners/python.sh
+  # grep -E: hmac\.new\(.*\)\.(hex)?digest\(\)\s*[!=]=|[!=]=\s*hmac\.new\(.*\)\.(hex)?digest\(\)
+  - id: SA-PY-22
+    type: regex
+    target: "**/*.py"
+    pattern: "hmac\\.new\\(.*\\)\\.(hex)?digest\\(\\)\\s*[!=]=|[!=]=\\s*hmac\\.new\\(.*\\)\\.(hex)?digest\\(\\)"
+    severity: error
+    desc: "HMAC compared with == or != leaks timing: use hmac.compare_digest. For webhooks also verify the raw body, a timestamp window and replay of the event id"
+
+  # scanner: scripts/scanners/nodejs.sh
+  # grep -E: new\s+RegExp\(\s*(req|request)\.(query|params|body|headers)
+  - id: SA-NODE-16
+    type: regex
+    target: "**/*.{js,ts,mjs,cjs}"
+    pattern: "new\\s+RegExp\\(\\s*(req|request)\\.(query|params|body|headers)"
+    severity: error
+    desc: "Request data compiled as a regular expression: ReDoS and regex injection. Escape it to a literal and cap its length"
+
+  # scanner: scripts/scanners/nodejs.sh
+  # grep -E: \.digest\(\s*(['"](hex|base64)['"])?\s*\)\s*[!=]==?
+  - id: SA-NODE-17
+    type: regex
+    target: "**/*.{js,ts,mjs,cjs}"
+    pattern: "\\.digest\\(\\s*(['\"](hex|base64)['\"])?\\s*\\)\\s*[!=]==?"
+    severity: error
+    desc: "HMAC or hash digest compared with ==/===: timing leak. Use crypto.timingSafeEqual on equal-length Buffers (webhook signatures, API keys)"
+
+  # scanner: scripts/scanners/java.sh
+  # grep -E: \.usePlaintext\(
+  - id: SA-JAVA-14
+    type: regex
+    target: "**/*.java"
+    pattern: "\\.usePlaintext\\("
+    severity: warning
+    desc: "gRPC ManagedChannel with usePlaintext(): no TLS. Use Grpc.newChannelBuilder with TlsChannelCredentials (or mTLS) unless the target is localhost or a mesh sidecar"
+
+  # scanner: scripts/scanners/javascript.sh (no Express-specific module exists; scan_js is the closest)
+  # grep -E: (express|bodyParser)\.(json|urlencoded|raw|text)\(\s*\{[^}]*limit\s*:\s*(Infinity|['"`]\s*([1-9][0-9]{2,}|1[1-9]|[2-9][0-9])\s*[mM][bB]['"`]|['"`]\s*[0-9.]+\s*[gG][bB]['"`])
+  - id: SA-EXPRESS-07
+    type: regex
+    target: "**/*.{js,ts}"
+    pattern: "(express|bodyParser)\\.(json|urlencoded|raw|text)\\(\\s*\\{[^}]*limit\\s*:\\s*(Infinity|['\"`]\\s*([1-9]\\d{2,}|1[1-9]|[2-9]\\d)\\s*[mM][bB]['\"`]|['\"`]\\s*\\d+(\\.\\d+)?\\s*[gG][bB]['\"`])"
+    severity: warning
+    desc: "Body parser limit above 10mb (or Infinity): large bodies are buffered and parsed in memory. Keep the 100kb default and raise it per route"
+
+  # scanner: scripts/scanners/javascript.sh (no Express-specific module exists)
+  # grep -E: \bmulter\s*\(
+  #   file-level exclusion: drop files where `grep -qE 'limits\s*:'` hits
+  - id: SA-EXPRESS-08
+    type: regex
+    target: "**/*.{js,ts}"
+    pattern: "^(?![\\s\\S]*\\blimits\\s*:)[\\s\\S]*?\\bmulter\\s*\\("
+    severity: warning
+    desc: "multer used with no limits option in the file: unbounded upload size and file count. Set limits: { fileSize, files }"
+
+  # scanner: scripts/scanners/nodejs.sh
+  # grep -E: (tenant|org|organization|workspace)_?[iI]d[[:space:]]*[:=][[:space:]]*req\.(body|query)\b|\{[^}]*\b(tenant|org|organization|workspace)_?[iI]d\b[^}]*\}[[:space:]]*=[[:space:]]*req\.(body|query)\b
+  - id: SA-NODE-21
+    type: regex
+    target: "**/*.{js,ts,mjs,cjs}"
+    pattern: "(tenant|org|organization|workspace)_?[iI]d\\s*[:=]\\s*req\\.(body|query)\\b|\\{[^}\\n]*\\b(tenant|org|organization|workspace)_?[iI]d\\b[^}\\n]*\\}\\s*=\\s*req\\.(body|query)\\b"
+    severity: warning
+    desc: "Tenant/org id taken from the request body or query instead of the session — client can read another tenant's data (see tenant-isolation.md)"
+
+  # scanner: scripts/scanners/python.sh
+  # grep -E: (tenant|org|organization|workspace)_id[[:space:]]*=[[:space:]]*request\.(args|form|GET|POST|data|json)\b|request\.(args|form|GET|POST)(\.get[[:space:]]*\(|[[:space:]]*\[)[[:space:]]*["'](tenant|org|organization|workspace)_id["']
+  - id: SA-PY-26
+    type: regex
+    target: "**/*.py"
+    pattern: "(tenant|org|organization|workspace)_id\\s*=\\s*request\\.(args|form|GET|POST|data|json)\\b|request\\.(args|form|GET|POST)(\\.get\\s*\\(|\\s*\\[)\\s*[\"'](tenant|org|organization|workspace)_id[\"']"
+    severity: warning
+    desc: "Tenant/org id taken from request parameters instead of the session — use the authenticated user's tenant (see tenant-isolation.md)"
+
+  # scanner: scripts/scanners/python.sh
+  # grep -E: os\.chmod[[:space:]]*\(.*,[[:space:]]*0o?(777|666)[[:space:]]*\)
+  - id: SA-PY-27
+    type: regex
+    target: "**/*.py"
+    pattern: "os\\.chmod\\s*\\(.*,\\s*0o?(777|666)\\s*\\)"
+    severity: warning
+    desc: "World-writable permissions (0o777/0o666) — a socket or file any local user can write; use 0o600 in a private directory (see memory-safety-and-ipc.md)"
+
+  # scanner: scripts/scanners/javascript.sh
+  # grep -E: nodeIntegration(InWorker|InSubFrames)?[[:space:]]*:[[:space:]]*true|contextIsolation[[:space:]]*:[[:space:]]*false|webSecurity[[:space:]]*:[[:space:]]*false
+  - id: SA-JS-21
+    type: regex
+    target: "**/*.{js,ts,jsx,tsx,mjs,cjs}"
+    pattern: "nodeIntegration(InWorker|InSubFrames)?\\s*:\\s*true|contextIsolation\\s*:\\s*false|webSecurity\\s*:\\s*false"
+    severity: error
+    desc: "Electron webPreferences weaken the renderer boundary (nodeIntegration on, contextIsolation off, or webSecurity off) — XSS becomes code execution"
+
+  # scanner: scripts/scanners/go.sh
+  # grep -E: os\.Chmod[[:space:]]*\(.*,[[:space:]]*0o?(777|666)[[:space:]]*\)
+  - id: SA-GO-20
+    type: regex
+    target: "**/*.go"
+    pattern: "os\\.Chmod\\s*\\(.*,\\s*0o?(777|666)\\s*\\)"
+    severity: warning
+    desc: "os.Chmod to 0777/0666 — world-writable socket or file; use 0600 in a private directory (see memory-safety-and-ipc.md)"
+
+  # scanner: scripts/scanners/go.sh
+  # grep -E: unsafe\.Pointer[[:space:]]*\([[:space:]]*uintptr[[:space:]]*\(|uintptr[[:space:]]*\([[:space:]]*unsafe\.Pointer[[:space:]]*\([^)]*\)[[:space:]]*\)[[:space:]]*\+
+  - id: SA-GO-21
+    type: regex
+    target: "**/*.go"
+    pattern: "unsafe\\.Pointer\\s*\\(\\s*uintptr\\s*\\(|uintptr\\s*\\(\\s*unsafe\\.Pointer\\s*\\([^)\\n]*\\)\\s*\\)\\s*\\+"
+    severity: error
+    desc: "Pointer arithmetic through uintptr — invalid after GC moves or frees the object; use unsafe.Add with a bounds check"
+
+  # scanner: scripts/scanners/rust.sh
+  # grep -E: mem::transmute(_copy)?[[:space:]]*(::[[:space:]]*<|\()
+  - id: SA-RS-13
+    type: regex
+    target: "**/*.rs"
+    pattern: "mem::transmute(_copy)?\\s*(::\\s*<|\\()"
+    severity: warning
+    desc: "mem::transmute — undefined behavior on layout or validity mismatch; use from_le_bytes, TryFrom or a checked cast"
+
+  # scanner: scripts/scanners/csharp.sh
+  # grep -E: stackalloc[[:space:]]+[A-Za-z_]+[[:space:]]*\[[[:space:]]*[a-z][A-Za-z0-9_.]*[[:space:]]*([*+][[:space:]]*[A-Za-z0-9_.]+[[:space:]]*)?\]
+  - id: SA-CS-13
+    type: regex
+    target: "**/*.cs"
+    pattern: "stackalloc\\s+[A-Za-z_]+\\s*\\[\\s*[a-z][A-Za-z0-9_.]*\\s*([*+]\\s*[A-Za-z0-9_.]+\\s*)?\\]"
+    severity: warning
+    desc: "stackalloc sized by a variable — attacker-controlled size overflows the stack; cap it or fall back to a heap array"
+
 llm_reviews:
   # === HARDCODED CREDENTIALS REVIEW ===
   - id: SA-16
@@ -4448,3 +4623,97 @@ llm_reviews:
       Look in: SKILL.md, .claude/settings*, hooks/, mcp.json, scripts/
     severity: warning
     desc: "Verify rate limits, cost caps, loop bounds, and timeouts prevent unbounded consumption (OWASP LLM10:2025)"
+
+  # === DEEP BUG CLASS REVIEWS ===
+  # === RESOURCE EXHAUSTION AND AVAILABILITY REVIEW ===
+  - id: SA-LLM-40
+    domain: security
+    prompt: |
+      Review resource exhaustion and availability, in whatever language the project uses:
+      1. Every HTTP server sets header, read, write and idle timeouts (slowloris); every outbound client
+         (HTTP, DB, RPC) has a connect and a total timeout
+      2. Request bodies, uploads and stream reads are capped before they are buffered; note any cap that
+         lives in a proxy or gateway outside the repo
+      3. Regexes with nested or overlapping quantifiers never run on unbounded input; user input is never
+         compiled as a pattern unescaped (Go regexp and RE2 are linear and exempt)
+      4. Archives and compressed bodies are capped on expanded size, member count and nesting depth
+         (zip, tar, gzip, images, Office files)
+      5. Page size, limit, depth, expand and batch size are clamped server-side; sizes from input never
+         reach an allocation, loop bound or recursion depth unchecked
+      6. XML, JSON and YAML parsers have depth and size limits
+      7. Expensive endpoints (login hashing, OTP and email, search, export, LLM calls) have a rate limit
+         keyed on the authenticated principal, not on a client-set header
+      8. Goroutines, threads, queues, caches and in-memory maps are bounded; work stops when the client
+         disconnects
+
+      Name the input, the unbounded cost and who else is hurt. Self-limiting work is not a finding.
+      Report as needs_validation when the bound may exist upstream. Never stress a live service.
+      See resource-exhaustion.md.
+    severity: warning
+    desc: "Review resource exhaustion (timeouts, body and archive caps, ReDoS, pagination, rate limits, unbounded concurrency)"
+
+  # === PROTOCOLS AND RPC REVIEW ===
+  - id: SA-LLM-41
+    domain: security
+    prompt: |
+      Review protocols, RPC and messaging, in whatever language the project uses:
+      1. Proxy and back-end HTTP framing: no Content-Length / Transfer-Encoding disagreement (request
+         smuggling); no forwarding of client length headers upstream; current proxy versions
+      2. gRPC uses TLS or mTLS between hosts; auth interceptors cover unary, streaming, health and
+         reflection; reflection is off in production; caller identity comes from the verified peer or
+         token, never from a message field
+      3. Brokers (AMQP, Kafka, NATS, Redis): no default credentials, TLS on, per-service ACLs on topics
+         and queues, tenants not separated by a name in the payload
+      4. Consumers treat message bodies as untrusted: the producer is authenticated, no admin or control
+         events accepted from the body, no unsafe deserialization, handlers idempotent, acknowledgement
+         after commit
+      5. Webhooks verify an HMAC over the raw received bytes, compare in constant time, check a timestamp
+         window and de-duplicate event ids, before parsing or any side effect
+      6. WebSocket handshakes check Origin against an allow-list and authenticate; message size and
+         connections per user are capped
+      7. SSE and long-poll streams have concurrency caps, a maximum lifetime, re-authentication on
+         reconnect and Last-Event-ID bound to the same principal
+
+      Use needs_validation where the control (mesh mTLS, broker ACL, proxy config) is outside the repo.
+      See protocols-and-rpc.md.
+    severity: error
+    desc: "Review protocols and RPC (request smuggling, gRPC auth and TLS, broker auth, webhook signatures, WebSocket Origin, SSE limits)"
+
+  - id: SA-LLM-42
+    domain: security
+    prompt: |
+      Review tenant isolation and data lifecycle, in whatever language the project uses
+      (see tenant-isolation.md):
+      1. Tenant/org id comes from the session or token, never from the request body, query, header or URL without a membership check
+      2. Every query (ORM and raw SQL, including UPDATE, DELETE, joins, aggregates) carries the tenant filter or a default scope; list each scope escape (unscoped, IgnoreQueryFilters, raw SQL)
+      3. No mass assignment of tenant_id/org_id from request data
+      4. Cache, session and rate-limit keys include the tenant; no public cache of tenant responses
+      5. Object-storage keys and presigned URLs are built server side under a tenant prefix
+      6. Background jobs, exports, scheduled reports and webhooks carry the tenant and enforce it; context is cleared between jobs
+      7. Search indexes, vector stores and analytics copies filter by tenant on every query path
+      8. Row-level security is enabled and forced, the app role is not the table owner, SET LOCAL is used with pooled connections
+      9. Soft-deleted rows are excluded by default
+      10. Deletion and retention reach backups, caches, search, object storage, logs and derived data; tenant offboarding revokes users, tokens and keys
+
+      Report each finding with the request that crosses the tenant boundary. If it cannot be shown, report it as hardening.
+    severity: warning
+    desc: "Review tenant isolation: missing tenant filters, client-chosen tenant id, shared caches/storage/indexes, jobs, RLS, soft delete, deletion and retention"
+
+  - id: SA-LLM-43
+    domain: security
+    prompt: |
+      Review memory safety and local IPC, in whatever language the project uses
+      (see memory-safety-and-ipc.md). Killchain does not cover C/C++: say that memory-safety coverage
+      is partial and limited to unsafe code in supported languages.
+      1. List every unsafe block, transmute, raw pointer, from_raw_parts, set_len, Go unsafe/cgo, C# unsafe/Marshal/stackalloc, JNI/FFI and ctypes buffer; for each, state the invariant and whether attacker input can break it
+      2. Sizes and offsets that reach native code or unsafe code are bounded and checked for overflow
+      3. Native libraries load only from trusted paths
+      4. Unix sockets and named pipes are in a private directory, mode 0600 or owner-only DACL, and verify the peer
+      5. Localhost HTTP/WebSocket servers bind loopback, require a token, and check Host and Origin (DNS rebinding)
+      6. Electron: nodeIntegration off, contextIsolation on, sandbox on, webSecurity on, narrow preload API, ipcMain checks the sender, shell.openExternal allowlists the scheme
+      7. Custom URL scheme and deep link handlers validate input and do not carry secrets
+      8. Android exported components and macOS XPC listeners authenticate the caller
+
+      Do not report a bare unsafe keyword as a vulnerability; show the input that breaks the invariant.
+    severity: warning
+    desc: "Review unsafe code and local IPC: unsafe/FFI buffers, sockets and pipes, localhost servers, Electron, URL schemes, exported components, XPC (memory-safety coverage partial: no C/C++)"

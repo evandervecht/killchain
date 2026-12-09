@@ -550,6 +550,16 @@ All 64 reference docs are in `skills/killchain/references/`.
 | `compliance-hipaa.md` | HIPAA Security Rule → checkpoints |
 | `compliance-gdpr.md` | GDPR Article 32 → checkpoints |
 | `compliance-nist-csf.md` | NIST CSF 2.0 → checkpoints |
+| `compliance-eu-ai-act.md` | EU AI Act → checkpoints |
+| `compliance-nis2.md` | NIS2 → checkpoints |
+| `compliance-dora.md` | DORA → checkpoints |
+| `compliance-cra.md` | Cyber Resilience Act → checkpoints |
+| `compliance-nist-800-53.md` | NIST SP 800-53 Rev. 5 → checkpoints |
+| `compliance-cis-controls.md` | CIS Controls v8.1 → checkpoints |
+| `compliance-iso42001.md` | ISO/IEC 42001 → checkpoints |
+| `compliance-iso27701.md` | ISO/IEC 27701:2025 → checkpoints |
+| `compliance-bio.md` | BIO2 → checkpoints |
+| `compliance-nen7510.md` | NEN 7510 / 7512 / 7513 → checkpoints |
 
 ---
 

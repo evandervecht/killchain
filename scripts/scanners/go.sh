@@ -201,6 +201,50 @@ else
     echo "OK: No classical-only CurvePreferences detected"
 fi
 
+# === Deep bug classes (resource-exhaustion, protocols-and-rpc, tenant-isolation, memory-safety-and-ipc) ===
+
+HITS=$(scan_go '\bhttp\.ListenAndServe(TLS)?\s*\(' 20)
+if [[ -n "$HITS" ]]; then
+    echo "WARNING [SA-GO-14]: http.ListenAndServe cannot set timeouts (slowloris): use an http.Server with ReadHeaderTimeout:"
+    echo "$HITS" | head -5
+    WARNINGS=$((WARNINGS + 1))
+fi
+
+HITS=$(scan_go 'http\.Server\s*\{' 50 | while IFS= read -r line; do grep -qE 'Read(Header)?Timeout' "${line%%:[0-9]*}" 2>/dev/null || echo "$line"; done)
+if [[ -n "$HITS" ]]; then
+    echo "WARNING [SA-GO-15]: http.Server without ReadHeaderTimeout/ReadTimeout in the file (slowloris):"
+    echo "$HITS" | head -5
+    WARNINGS=$((WARNINGS + 1))
+fi
+
+HITS=$(scan_go '(io|ioutil)\.ReadAll\(\s*(r|req|request)\.Body\s*\)' 50 | while IFS= read -r line; do grep -qE 'MaxBytesReader' "${line%%:[0-9]*}" 2>/dev/null || echo "$line"; done)
+if [[ -n "$HITS" ]]; then
+    echo "WARNING [SA-GO-16]: io.ReadAll on the request body with no http.MaxBytesReader in the file:"
+    echo "$HITS" | head -5
+    WARNINGS=$((WARNINGS + 1))
+fi
+
+HITS=$(scan_go 'grpc\.WithInsecure\(\)|insecure\.NewCredentials\(\)' 20)
+if [[ -n "$HITS" ]]; then
+    echo "WARNING [SA-GO-17]: gRPC client without TLS:"
+    echo "$HITS" | head -5
+    WARNINGS=$((WARNINGS + 1))
+fi
+
+HITS=$(scan_go 'os\.Chmod[[:space:]]*\(.*,[[:space:]]*0o?(777|666)[[:space:]]*\)' 20)
+if [[ -n "$HITS" ]]; then
+    echo "WARNING [SA-GO-20]: os.Chmod to 0777/0666: world-writable socket or file:"
+    echo "$HITS" | head -5
+    WARNINGS=$((WARNINGS + 1))
+fi
+
+HITS=$(scan_go 'unsafe\.Pointer[[:space:]]*\([[:space:]]*uintptr[[:space:]]*\(|uintptr[[:space:]]*\([[:space:]]*unsafe\.Pointer[[:space:]]*\([^)]*\)[[:space:]]*\)[[:space:]]*\+' 20)
+if [[ -n "$HITS" ]]; then
+    echo "ERROR [SA-GO-21]: pointer arithmetic through uintptr: use unsafe.Add with a bounds check:"
+    echo "$HITS" | head -5
+    ERRORS=$((ERRORS + 1))
+fi
+
 # === Check dependencies for vulnerabilities ===
 echo ""
 echo "=== Checking Dependencies ==="

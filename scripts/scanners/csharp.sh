@@ -195,6 +195,15 @@ if [[ -n "$SHELL" ]]; then
     WARNINGS=$((WARNINGS + 1))
 fi
 
+# === Deep bug classes (resource-exhaustion, protocols-and-rpc, tenant-isolation, memory-safety-and-ipc) ===
+
+HITS=$(scan_csharp 'stackalloc[[:space:]]+[A-Za-z_]+[[:space:]]*\[[[:space:]]*[a-z][A-Za-z0-9_.]*[[:space:]]*([*+][[:space:]]*[A-Za-z0-9_.]+[[:space:]]*)?\]' 20)
+if [[ -n "$HITS" ]]; then
+    echo "WARNING [SA-CS-13]: stackalloc sized by a variable: cap it or use a heap array:"
+    echo "$HITS" | head -5
+    WARNINGS=$((WARNINGS + 1))
+fi
+
 # === Summary ===
 echo ""
 echo "--- C# Security Scan Summary ---"

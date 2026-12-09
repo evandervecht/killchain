@@ -13,7 +13,7 @@ What the review lanes hold a PR in this repo to. CLAUDE.md has the house rules; 
 - A workflow change that drops pinned action SHAs, widens `permissions:` beyond `contents: read`, or edits `release.yml` (it calls an external reusable workflow `@main`).
 
 ## Minor
-- Counts that drifted (569 checkpoints, 85 references, 558 fixtures, 15 languages, 26 frameworks) in README, CLAUDE.md or SKILL.md.
+- Counts that drifted (592 checkpoints, 99 references, 596 fixtures, 15 languages, 26 frameworks) in README, CLAUDE.md or SKILL.md.
 - `version` in `SKILL.md` metadata and `.claude-plugin/plugin.json` changed in one place only.
 - A new reference file not listed in SKILL.md's Reference Files or `stack-detection.md`.
 - `AGENTS.md` links or commands that no longer exist (`harness-verify.yml` checks them).
