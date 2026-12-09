@@ -38,10 +38,10 @@
 </p>
 <p align="center">
   <!-- Coverage -->
-  <img alt="569 checkpoints" src="https://img.shields.io/badge/checkpoints-569-3EC6E0.svg?style=for-the-badge">
+  <img alt="592 checkpoints" src="https://img.shields.io/badge/checkpoints-592-3EC6E0.svg?style=for-the-badge">
   <img alt="15 languages" src="https://img.shields.io/badge/languages-15-3EC6E0.svg?style=for-the-badge">
   <img alt="26 frameworks" src="https://img.shields.io/badge/frameworks-26-3EC6E0.svg?style=for-the-badge">
-  <img alt="7 compliance frameworks" src="https://img.shields.io/badge/compliance-7%20frameworks-3EC6E0.svg?style=for-the-badge">
+  <img alt="16 compliance frameworks" src="https://img.shields.io/badge/compliance-16%20frameworks-3EC6E0.svg?style=for-the-badge">
 </p>
 
 A security auditor for your AI coding agent. The skill finds vulnerabilities in a codebase, has a second agent try to disprove each one, links what survives into attack chains and gives you a dashboard of the result. It covers 15 languages, 26 frameworks, 3 cloud providers, 4 CMS platforms and 2 mobile SDKs, plus Kubernetes, GitHub Actions, GraphQL and AI agents.
@@ -53,8 +53,8 @@ It is an [Agent Skill](https://agentskills.io), so it works in Claude Code, Curs
 
 ## What it does
 
-- **Detects the stack** and loads only the references that match it, from 86 reference guides.
-- **Scans with 569 checkpoints:** 528 regex checks and 41 review prompts, backed by 558 vulnerable and safe test fixtures.
+- **Detects the stack** and loads only the references that match it, from 99 reference guides.
+- **Scans with 592 checkpoints:** 547 regex checks and 45 review prompts, backed by 596 vulnerable and safe test fixtures.
 - **Hunts in parallel:** one agent per area of the project (each service, access control, secrets and dependencies, IaC and CI). Without subagents it reviews the areas one by one.
 - **Verifies every finding:** a fresh agent tries to disprove each candidate. Only what survives is `confirmed`; the rest is `unproven`, `hardening` or `refuted`.
 - **Scores what is confirmed** with CVSS v4.0.
@@ -62,7 +62,8 @@ It is an [Agent Skill](https://agentskills.io), so it works in Claude Code, Curs
 - **Builds a dashboard:** one HTML file with the verdict counts, the chains step by step and a filterable list of findings. It loads nothing from the network.
 - **Checks dependencies in a sandbox:** installs packages in a locked-down Docker container and watches what they do during install.
 - **Looks up known CVEs** for findings and dependencies through NVD and OSV.
-- **Maps to compliance:** SOC 2, ISO 27001, PCI DSS, HIPAA, GDPR, NIST CSF and the EU AI Act.
+- **Maps to compliance:** SOC 2, ISO 27001, PCI DSS, HIPAA, GDPR, NIST CSF, NIST SP 800-53, CIS Controls, the EU AI Act, NIS2, DORA, the Cyber Resilience Act, ISO 42001, ISO 27701, BIO and NEN 7510.
+- **Covers deep bug classes:** resource exhaustion, protocols and RPC (request smuggling, gRPC, brokers, webhooks), tenant isolation and data lifecycle, unsafe code and local IPC.
 - **Checks dependency health:** optional lookup of abandoned, deprecated and relicensed packages through the isitdeadyet.dev MCP server (paid plan).
 - **Audits a repository by URL:** clones it and reads it without building or running anything.
 - **Vets agent skills and MCP servers** for prompt injection, tool poisoning, hidden instructions and data exfiltration.

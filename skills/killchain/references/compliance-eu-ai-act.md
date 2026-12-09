@@ -5,7 +5,7 @@ Maps the EU AI Act (Regulation (EU) 2024/1689) Articles 9, 13, 14, and 15 to kil
 **Regulation:** Regulation (EU) 2024/1689 (EU AI Act)
 **Effective:** 1 August 2024; phased enforcement through 2 August 2027
 **Focus:** Article 9 (Risk Management), Article 13 (Transparency), Article 14 (Human Oversight), Article 15 (Accuracy, Robustness, and Cybersecurity)
-**Scope:** Technical measures mapped to 408 security checkpoints across 30+ technology stacks, with emphasis on AI/LLM agent security checkpoints
+**Scope:** Technical measures mapped to 592 security checkpoints across 30+ technology stacks, with emphasis on AI/LLM agent security checkpoints
 
 ---
 
@@ -19,9 +19,9 @@ High-risk AI systems shall be designed and developed in such a way that they ach
 
 | Category | Related Checkpoints | Coverage |
 |---|---|---|
-| **Accuracy monitoring** | SA-LLM-32 (output validation), SA-AI-LLM-04 (improper output handling) | **Low** -- detects unvalidated output; no accuracy metric enforcement |
+| **Accuracy monitoring** | SA-AI-LLM-04 (improper output handling), SA-AI-LLM-08 (grounded outputs, high-stakes actions) | **Low** -- detects unvalidated output; no accuracy metric enforcement |
 | **Robustness against errors** | SA-AI-LLM-01 (prompt injection defence), SA-AI-LLM-04 (output validation), all injection checkpoints | **Partial** -- adversarial robustness via injection prevention |
-| **Cybersecurity (see 15(5) below)** | Full checkpoint suite (408 checks) | **Good** -- comprehensive code-level security |
+| **Cybersecurity (see 15(5) below)** | Full checkpoint suite (592 checks) | **Good** -- comprehensive code-level security |
 
 ---
 
@@ -45,8 +45,8 @@ High-risk AI systems shall be resilient against attempts by unauthorised third p
 |---|---|---|
 | **Injection attacks (SQLi/XSS/CSRF)** | 60+ injection prevention checkpoints across all languages | **Excellent** |
 | **Deserialization attacks** | SA-PY-01, SA-JAVA-01, SA-CS-01, SA-RB-04, SA-LLM-21 | **Good** |
-| **Supply chain attacks** | SA-SC-01, SA-SC-02, SA-DEP-01 through SA-DEP-03, SA-AI-LLM-05 | **Good** |
-| **Infrastructure vulnerabilities** | SA-AWS-*, SA-AZURE-*, SA-GCP-*, IaC checkpoints | **Good** |
+| **Supply chain attacks** | SA-SC-01, SA-SC-02, SA-DEP-01 through SA-DEP-03, SA-AI-04 (MCP version pinning), SA-AI-LLM-05 | **Good** |
+| **Infrastructure vulnerabilities** | SA-AWS-*, SA-AZURE-*, SA-GCP-*, SA-IAC-01 through SA-IAC-10, SA-KUBE-01 through SA-KUBE-08 | **Good** |
 | **Mobile attack surface** | SA-ANDROID-*, SA-IOS-* | **Good** -- mobile-specific security |
 
 #### Gaps
@@ -66,7 +66,7 @@ High-risk AI systems shall be resilient against attempts to alter their use, out
 | Attack Vector | Related Checkpoints | Coverage |
 |---|---|---|
 | **Prompt injection** | SA-AI-LLM-01 (skills), SA-AI-LLM-04 (output handling) | **Good** |
-| **Sensitive information disclosure** | SA-AI-LLM-02 (secrets in prompts/configs), SA-SEC-01 through SA-SEC-04 | **Good** |
+| **Sensitive information disclosure** | SA-AI-LLM-02 (secrets in prompts/configs), SA-SEC-01 through SA-SEC-03 | **Good** |
 | **Excessive agency** | SA-AI-LLM-03 (tool permission audit, least privilege) | **Good** |
 | **System prompt leakage** | SA-AI-LLM-05 (prompt secrets, supply chain) | **Good** |
 | **Model extraction / inference attacks** | None | **None** -- requires runtime monitoring |
@@ -77,15 +77,15 @@ High-risk AI systems shall be resilient against attempts to alter their use, out
 
 | Category | Related Checkpoints | Coverage |
 |---|---|---|
-| **Authentication and access control** | SA-SPRING-01, SA-DOTNET-01, SA-DJANGO-01, SA-FLASK-01, SA-FASTAPI-01, SA-RAILS-01, SA-EXPRESS-01, SA-NEST-01, SA-GIN-01, SA-BLAZOR-01 | **Good** -- all frameworks |
-| **Secrets management** | SA-02 through SA-06, SA-AWS-07, SA-SEC-01 through SA-SEC-04 | **Excellent** |
-| **Encryption in transit** | LIVE-TLS-01 through LIVE-TLS-03, framework HSTS checks | **Good** |
-| **Encryption at rest** | SA-AWS-05, SA-AWS-06, SA-AZURE-03, SA-GCP-04 | **Partial** |
-| **Dependency vulnerabilities** | SA-DEP-01 (trivy), SA-DEP-02, SA-DEP-03, SA-14/SA-15 | **Good** |
+| **Authentication and access control** | SA-SPRING-01, SA-DOTNET-01, SA-FASTAPI-01, SA-FASTAPI-06, SA-NEST-01, SA-GIN-01, SA-BLAZOR-01, SA-NEXT-02, SA-NUXT-01, SA-20 (LLM review of authentication) | **Partial** -- several frameworks; Django, Flask, Rails and Express have no dedicated auth checkpoint |
+| **Secrets management** | SA-02 through SA-06, SA-AWS-07, SA-SEC-01 through SA-SEC-03 | **Excellent** |
+| **Encryption in transit** | LIVE-TLS-VERSION, LIVE-TLS-NOSSL, LIVE-HDR-HSTS | **Good** |
+| **Encryption at rest** | SA-AWS-05, SA-AWS-06, SA-AWS-10, SA-AZURE-03, SA-GCP-04 | **Partial** |
+| **Dependency vulnerabilities** | SA-DEP-01 (Dependabot/Renovate), SA-DEP-02 (CI vulnerability scan), SA-DEP-03, SA-14/SA-15 | **Good** |
 | **Infrastructure hardening** | IaC checkpoints (Docker, K8s, Terraform) | **Good** |
 | **API security** | SA-API-01 through SA-API-06 | **Good** |
-| **CORS and header security** | LIVE-HDR-*, cross-framework CORS checks | **Excellent** |
-| **Security logging and monitoring** | SA-SPRING-06, SA-DJANGO-07, SA-RAILS-07, SA-EXPRESS-06 | **Partial** |
+| **CORS and header security** | LIVE-HDR-*, SA-FE-05, SA-FASTAPI-03, SA-GIN-04, SA-DOTNET-05, SA-CS-10, SA-PLAY-04, SA-KTOR-01, SA-ACTIX-01, SA-AXUM-01, SA-VAPOR-01, LIVE-CORS-WILDCARD, LIVE-CORS-CREDS | **Good** |
+| **Security logging and monitoring** | SA-48, SA-GO-09, SA-EX-04, SA-ANDROID-10, SA-IOS-10, SA-AWS-11 | **Low** |
 
 ---
 
@@ -97,10 +97,10 @@ Article 9 requires providers of high-risk AI systems to establish, implement, do
 
 | Risk Category | Related Checkpoints | Coverage |
 |---|---|---|
-| **Vulnerability identification (SAST)** | SA-SAST-01, SA-SAST-02 (semgrep in CI) | **Good** -- automated static analysis |
+| **Vulnerability identification (SAST)** | SA-SAST-01 (PHPStan in CI), SA-SAST-02 (semgrep in CI) | **Good** -- automated static analysis |
 | **Dependency vulnerability scanning** | SA-DEP-01 through SA-DEP-03, CVE enrichment (cve-feed.ts) | **Good** -- NVD and OSV API integration |
-| **Secret exposure risk** | SA-SEC-01 through SA-SEC-04, SA-02/SA-03 | **Good** |
-| **AI-specific risk identification** | SA-AI-LLM-01 through SA-AI-LLM-05 | **Good** -- OWASP LLM Top 10 mapping |
+| **Secret exposure risk** | SA-SEC-01 through SA-SEC-03, SA-02/SA-03 | **Good** |
+| **AI-specific risk identification** | SA-AI-LLM-01 through SA-AI-LLM-09 | **Good** -- OWASP LLM Top 10 mapping |
 | **Risk scoring** | CVSS v4.0 scoring (cvss-scoring.md), CWE Top 25, OWASP Top 10 | **Good** -- standardised methodology |
 
 ### Article 9(5) -- Testing for Risk Management
@@ -108,7 +108,7 @@ Article 9 requires providers of high-risk AI systems to establish, implement, do
 | Testing Measure | Related Checkpoints | Coverage |
 |---|---|---|
 | **Automated security testing** | SA-SAST-01, SA-DEP-01, SA-SEC-01 | **Good** -- CI pipeline integration |
-| **Runtime validation** | LIVE-TLS-01 through LIVE-TLS-03, LIVE-HDR-* | **Partial** -- TLS and header validation |
+| **Runtime validation** | LIVE-TLS-NOSSL, LIVE-TLS-VERSION, LIVE-HDR-* | **Partial** -- TLS and header validation |
 | **Supply chain monitoring** | SA-SC-01, SA-SC-02, SA-AI-LLM-05 | **Partial** |
 | **Continuous monitoring** | SA-14/SA-15 (Dependabot), SA-07 (composer audit) | **Partial** |
 
@@ -133,7 +133,7 @@ Article 13 requires that high-risk AI systems be designed and developed in such 
 | **Known or foreseeable circumstances leading to risks** | Full scan output with severity mapping | **Partial** -- vulnerability findings serve as risk indicators |
 | **Human oversight measures** | SA-AI-LLM-03 (permission audit, safety hooks) | **Partial** -- checks for human-in-the-loop patterns |
 | **Input data specifications** | None | **None** -- no input spec validation |
-| **Logging capabilities** | SA-SPRING-06, SA-DJANGO-07, SA-RAILS-07, SA-EXPRESS-06, SA-AI-LLM-02 (log redaction) | **Partial** |
+| **Logging capabilities** | SA-AI-LLM-02 (log redaction), SA-48, SA-GO-09, SA-AWS-11 | **Partial** |
 
 #### Gaps
 - No automated documentation completeness checking against Article 13(3) requirements
@@ -231,4 +231,4 @@ For comprehensive EU AI Act compliance, supplement killchain with:
 
 | Date | Version | Changes |
 |---|---|---|
-| 2026-04-14 | 1.0.0 | Initial EU AI Act compliance mapping for 408 checkpoints |
+| 2026-04-14 | 1.0.0 | Initial EU AI Act compliance mapping for 592 checkpoints |

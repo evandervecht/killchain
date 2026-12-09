@@ -261,6 +261,29 @@ else
     echo "OK: No unsafe insertAdjacentHTML usage detected"
 fi
 
+# === Deep bug classes (resource-exhaustion, protocols-and-rpc, tenant-isolation, memory-safety-and-ipc) ===
+
+HITS=$(scan_js '(express|bodyParser)\.(json|urlencoded|raw|text)\(\s*\{[^}]*limit\s*:\s*(Infinity|['\''\"`]\s*([1-9][0-9]{2,}|1[1-9]|[2-9][0-9])\s*[mM][bB]['\''\"`]|['\''\"`]\s*[0-9.]+\s*[gG][bB]['\''\"`])' 20)
+if [[ -n "$HITS" ]]; then
+    echo "WARNING [SA-EXPRESS-07]: body parser limit above 10mb or Infinity:"
+    echo "$HITS" | head -5
+    WARNINGS=$((WARNINGS + 1))
+fi
+
+HITS=$(scan_js '\bmulter\s*\(' 50 | while IFS= read -r line; do grep -qE 'limits\s*:' "${line%%:[0-9]*}" 2>/dev/null || echo "$line"; done)
+if [[ -n "$HITS" ]]; then
+    echo "WARNING [SA-EXPRESS-08]: multer with no limits option in the file:"
+    echo "$HITS" | head -5
+    WARNINGS=$((WARNINGS + 1))
+fi
+
+HITS=$(scan_js 'nodeIntegration(InWorker|InSubFrames)?[[:space:]]*:[[:space:]]*true|contextIsolation[[:space:]]*:[[:space:]]*false|webSecurity[[:space:]]*:[[:space:]]*false' 20)
+if [[ -n "$HITS" ]]; then
+    echo "ERROR [SA-JS-21]: Electron webPreferences weaken the renderer boundary:"
+    echo "$HITS" | head -5
+    ERRORS=$((ERRORS + 1))
+fi
+
 # === Output results for dispatcher ===
 echo ""
 echo "--- JavaScript/TypeScript Scanner Results ---"

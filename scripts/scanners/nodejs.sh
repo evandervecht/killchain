@@ -255,6 +255,29 @@ else
     WARNINGS=$((WARNINGS + 1))
 fi
 
+# === Deep bug classes (resource-exhaustion, protocols-and-rpc, tenant-isolation, memory-safety-and-ipc) ===
+
+HITS=$(scan_node 'new\s+RegExp\(\s*(req|request)\.(query|params|body|headers)' 20)
+if [[ -n "$HITS" ]]; then
+    echo "ERROR [SA-NODE-16]: request data compiled as a RegExp (ReDoS, regex injection):"
+    echo "$HITS" | head -5
+    ERRORS=$((ERRORS + 1))
+fi
+
+HITS=$(scan_node '\.digest\(\s*(['\''\"](hex|base64)['\''\"])?\s*\)\s*[!=]==?' 20)
+if [[ -n "$HITS" ]]; then
+    echo "ERROR [SA-NODE-17]: digest compared with ===: use crypto.timingSafeEqual:"
+    echo "$HITS" | head -5
+    ERRORS=$((ERRORS + 1))
+fi
+
+HITS=$(scan_node '(tenant|org|organization|workspace)_?[iI]d[[:space:]]*[:=][[:space:]]*req\.(body|query)\b|\{[^}]*\b(tenant|org|organization|workspace)_?[iI]d\b[^}]*\}[[:space:]]*=[[:space:]]*req\.(body|query)\b' 20)
+if [[ -n "$HITS" ]]; then
+    echo "WARNING [SA-NODE-21]: tenant/org id from the request body or query instead of the session:"
+    echo "$HITS" | head -5
+    WARNINGS=$((WARNINGS + 1))
+fi
+
 # === Output results for dispatcher ===
 echo ""
 echo "--- Node.js Scanner Results ---"

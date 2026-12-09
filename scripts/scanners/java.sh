@@ -211,6 +211,15 @@ else
     echo "OK: No pre-standard post-quantum algorithms detected"
 fi
 
+# === Deep bug classes (resource-exhaustion, protocols-and-rpc, tenant-isolation, memory-safety-and-ipc) ===
+
+HITS=$(scan_java '\.usePlaintext\(' 20)
+if [[ -n "$HITS" ]]; then
+    echo "WARNING [SA-JAVA-14]: gRPC channel with usePlaintext(): no TLS:"
+    echo "$HITS" | head -5
+    WARNINGS=$((WARNINGS + 1))
+fi
+
 # === Summary ===
 echo ""
 echo "--- Java Security Scan Summary ---"

@@ -287,6 +287,36 @@ else
     echo "OK: No pre-standard post-quantum algorithms detected"
 fi
 
+# === Deep bug classes (resource-exhaustion, protocols-and-rpc, tenant-isolation, memory-safety-and-ipc) ===
+
+HITS=$(scan_py 'grpc\.(aio\.)?insecure_channel\(|\.add_insecure_port\(' 20)
+if [[ -n "$HITS" ]]; then
+    echo "WARNING [SA-PY-21]: gRPC channel or port without TLS:"
+    echo "$HITS" | head -5
+    WARNINGS=$((WARNINGS + 1))
+fi
+
+HITS=$(scan_py 'hmac\.new\(.*\)\.(hex)?digest\(\)\s*[!=]=|[!=]=\s*hmac\.new\(.*\)\.(hex)?digest\(\)' 20)
+if [[ -n "$HITS" ]]; then
+    echo "ERROR [SA-PY-22]: HMAC compared with ==: use hmac.compare_digest:"
+    echo "$HITS" | head -5
+    ERRORS=$((ERRORS + 1))
+fi
+
+HITS=$(scan_py '(tenant|org|organization|workspace)_id[[:space:]]*=[[:space:]]*request\.(args|form|GET|POST|data|json)\b|request\.(args|form|GET|POST)(\.get[[:space:]]*\(|[[:space:]]*\[)[[:space:]]*[\"'\''](tenant|org|organization|workspace)_id[\"'\'']' 20)
+if [[ -n "$HITS" ]]; then
+    echo "WARNING [SA-PY-26]: tenant/org id from request parameters instead of the session:"
+    echo "$HITS" | head -5
+    WARNINGS=$((WARNINGS + 1))
+fi
+
+HITS=$(scan_py 'os\.chmod[[:space:]]*\(.*,[[:space:]]*0o?(777|666)[[:space:]]*\)' 20)
+if [[ -n "$HITS" ]]; then
+    echo "WARNING [SA-PY-27]: world-writable permissions (0o777/0o666):"
+    echo "$HITS" | head -5
+    WARNINGS=$((WARNINGS + 1))
+fi
+
 # --- Updated detection blocks (replace existing patterns) ---
 # SA-PY-01: broaden pickle detection (cPickle/_pickle/Unpickler/read_pickle)
 #   scan_py '(cP|_p|\bp)ickle\.(loads|load)\(|\bpickle\.Unpickler\(|\.read_pickle\('

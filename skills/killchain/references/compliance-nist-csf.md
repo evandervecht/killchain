@@ -1,6 +1,6 @@
 # NIST Cybersecurity Framework 2.0 — Security Audit Checkpoint Mapping
 
-Mapping of NIST CSF 2.0 (released February 2024) functions, categories, and subcategories to the 408 killchain checkpoints. This reference enables organizations aligning to NIST CSF to demonstrate how automated code and runtime scanning contributes to cybersecurity outcomes.
+Mapping of NIST CSF 2.0 (released February 2024) functions, categories, and subcategories to the 592 killchain checkpoints. This reference enables organizations aligning to NIST CSF to demonstrate how automated code and runtime scanning contributes to cybersecurity outcomes.
 
 **Framework Version:** NIST CSF 2.0 (NIST CSWP 29, February 26, 2024)
 **Key Change from 1.1:** Addition of GOVERN (GV) function as the sixth core function.
@@ -21,7 +21,7 @@ The GOVERN function establishes and monitors the organization's cybersecurity ri
 |---|---|---|---|
 | GV.OC | **Organizational Context** — GV.OC-01 through GV.OC-04 are N/A (organizational mission, stakeholders, objectives). Mapped subcategories below: | | |
 | GV.OC-03 | Legal, regulatory, and contractual requirements are understood | Compliance mapping documents (this file, compliance-soc2.md, compliance-iso27001.md) | **Supporting** |
-| GV.OC-05 | Dependencies on other organizations are understood | supply-chain-security.md, SA-*-dep (dependency inventory) | **Supporting** |
+| GV.OC-05 | Dependencies on other organizations are understood | supply-chain-security.md, SA-DEP-01, SA-DEP-02, SA-SC-01 (dependency inventory) | **Supporting** |
 | GV.RM | **Risk Management Strategy** — GV.RM-01/02/04/05/07 are N/A (risk appetite, strategy, communication). Mapped subcategories below: | | |
 | GV.RM-03 | Cybersecurity risk management included in enterprise risk management | CVSS v4.0 scoring (cvss-scoring.md) provides quantified risk metrics | **Supporting** |
 | GV.RM-06 | Standardized method for calculating and communicating cybersecurity risk | CVSS v4.0 scoring (cvss-scoring.md) — standardized methodology | **Partial** |
@@ -32,7 +32,7 @@ The GOVERN function establishes and monitors the organization's cybersecurity ri
 | GV.SC-01 | A cybersecurity supply chain risk management program is established | supply-chain-security.md (comprehensive supply chain program) | **Partial** |
 | GV.SC-02 | Supplier cybersecurity roles established | N/A — contractual | **N/A** |
 | GV.SC-03 | Supply chain risk integrated into enterprise risk | supply-chain-security.md, dependency scanning in CI/CD | **Supporting** |
-| GV.SC-04 | Suppliers known and prioritized by criticality | SA-*-dep (dependency inventory), supply-chain-security.md | **Supporting** |
+| GV.SC-04 | Suppliers known and prioritized by criticality | SA-DEP-01, SA-DEP-02, SA-SC-01 (dependency inventory), supply-chain-security.md | **Supporting** |
 | GV.SC-05 | Requirements for supply chain risks established | Lockfile integrity checks, dependency pinning | **Supporting** |
 | GV.SC-06 | Due diligence before supplier relationships | N/A — procurement | **N/A** |
 | GV.SC-07 | Provisions for concluded relationships | N/A — contractual offboarding | **N/A** |
@@ -47,13 +47,13 @@ The GOVERN function establishes and monitors the organization's cybersecurity ri
 | NIST CSF 2.0 ID | Category / Subcategory | Related Checkpoints | Coverage |
 |---|---|---|---|
 | ID.AM | **Asset Management** — ID.AM-01 (hardware inventory) and ID.AM-08 (lifecycle) are N/A. Mapped subcategories: | | |
-| ID.AM-02 | Software/service inventories maintained | SA-*-dep (dependency inventory), supply-chain-security.md (SBOM) | **Partial** |
-| ID.AM-03 | Network communication flows documented | SA-AWS-09, SA-GCP-06, SA-AZURE-06 (firewall/NSG rules), LIVE-CORS-* | **Supporting** |
+| ID.AM-02 | Software/service inventories maintained | SA-DEP-01, SA-DEP-02, SA-SC-01 (dependency inventory), supply-chain-security.md (SBOM) | **Partial** |
+| ID.AM-03 | Network communication flows documented | SA-AWS-09, SA-GCP-08, SA-AZURE-06 (firewall/NSG rules), LIVE-CORS-WILDCARD | **Supporting** |
 | ID.AM-04 | Supplier service inventories maintained | Dependency scanning provides third-party library inventory | **Supporting** |
 | ID.AM-05 | Assets prioritized by criticality | CVSS scoring prioritizes by impact | **Supporting** |
-| ID.AM-07 | Data inventories maintained | SA-*-secrets (sensitive data locations in codebase) | **Supporting** |
+| ID.AM-07 | Data inventories maintained | scripts/scanners/secrets.sh, SA-SEC-01 through SA-SEC-03 (sensitive data locations in codebase) | **Supporting** |
 | ID.RA | Risk Assessment | | |
-| ID.RA-01 | Vulnerabilities in assets are identified, validated, and recorded | **All 408 scanning checkpoints** — automated vulnerability identification, validation via pattern matching, recorded in structured output | **Full** |
+| ID.RA-01 | Vulnerabilities in assets are identified, validated, and recorded | **All 592 scanning checkpoints** — automated vulnerability identification, validation via pattern matching, recorded in structured output | **Full** |
 | ID.RA-02 | Cyber threat intelligence is received from information sharing forums and sources | CVE database (cve-database.md), CWE Top 25 (cwe-top25.md), modern-attacks.md, OWASP Top 10 (owasp-top10.md) | **Partial** |
 | ID.RA-03 | Internal and external threats to the organization are identified and recorded | All checkpoints identify internal code vulnerabilities; CVE database identifies external threats from dependencies | **Partial** |
 | ID.RA-04 | Potential impacts and likelihoods of threats exploiting vulnerabilities are identified and recorded | CVSS v4.0 scoring (cvss-scoring.md) calculates impact and exploitability scores | **Full** |
@@ -77,29 +77,29 @@ This is the highest-coverage function for code and runtime scanning checkpoints.
 | NIST CSF 2.0 ID | Category / Subcategory | Related Checkpoints | Coverage |
 |---|---|---|---|
 | PR.AA | Identity Management, Authentication, and Access Control | | |
-| PR.AA-01 | Identities and credentials for authorized users, services, and hardware are managed | SA-AWS-01 (IAM policies), SA-AWS-02 (IAM users/roles), SA-GCP-01 (IAM bindings), SA-GCP-02 (service accounts), SA-AZURE-01 (RBAC), SA-AZURE-02 (managed identities) | **Full** |
-| PR.AA-02 | Identities are proofed and bound to credentials based on the context of interactions | SA-DJANGO-01 (user registration), SA-SPRING-01 (identity binding), SA-DOTNET-01 (ASP.NET Identity), SA-FASTAPI-01 (OAuth2 flows) | **Partial** |
-| PR.AA-03 | Users, services, and hardware are authenticated | **All authentication checkpoints:** SA-JS-10, SA-PY-10, SA-JAVA-10, SA-CS-10, SA-GO-10, SA-RS-10, SA-RB-10, SA-NODE-10, SA-SPRING-01 (Spring Security), SA-DOTNET-01 (Identity), SA-DJANGO-01 (Django auth), SA-FLASK-01 (Flask-Login), SA-FASTAPI-01 (OAuth2/JWT), SA-EXPRESS-01 (Passport.js), SA-NEST-01 (Guards), SA-NEXT-03 (NextAuth), SA-NUXT-03 (auth module), SA-AWS-02 (root MFA) | **Full** |
-| PR.AA-04 | Identity assertions are protected, conveyed, and verified | SA-*-crypto (JWT signing), SA-FASTAPI-01 (token verification), SA-SPRING-01 (token validation), LIVE-TLS-* (secure transport for assertions) | **Full** |
-| PR.AA-05 | Access permissions, entitlements, and authorizations are defined with least privilege and separation of duties | SA-AWS-01 (IAM wildcard detection), SA-GCP-01 (primitive role detection), SA-AZURE-01 (excessive role assignments), SA-DJANGO-01 (object permissions), SA-RAILS-01 (Strong Parameters), SA-SPRING-01 (@PreAuthorize), SA-DOTNET-01 ([Authorize]), SA-BLAZOR-01 (AuthorizeView), SA-EXPRESS-01 (middleware), SA-NEST-01 (Guards) | **Full** |
+| PR.AA-01 | Identities and credentials for authorized users, services, and hardware are managed | SA-AWS-01 (IAM policies), SA-AWS-02 (AssumeRole conditions), SA-GCP-01 (IAM bindings), SA-GCP-02 (service account keys), SA-AZURE-01 (RBAC), SA-AZURE-02 (Storage Blob Data Owner scope) | **Full** |
+| PR.AA-02 | Identities are proofed and bound to credentials based on the context of interactions | SA-SPRING-01 (permitAll scope), SA-DOTNET-01 (auth middleware ordering), SA-FASTAPI-06 (OAuth2/JWT implementation) | **Supporting** |
+| PR.AA-03 | Users, services, and hardware are authenticated | **All authentication checkpoints:** SA-SPRING-01, SA-DOTNET-01, SA-FASTAPI-01, SA-FASTAPI-06, SA-NEST-01, SA-GIN-01, SA-NEXT-02, SA-NUXT-01, SA-BLAZOR-01, SA-SYMFONY-07, SA-KTOR-03, SA-20 (LLM review), SA-LLM-33 (JWT), SA-AWS-02 (AssumeRole MFA condition), authentication-patterns.md | **Full** |
+| PR.AA-04 | Identity assertions are protected, conveyed, and verified | SA-LLM-33 (JWT algorithm confusion), SA-KTOR-03, SA-KTOR-04 (JWT verification and signing secret), SA-FASTAPI-06 (OAuth2/JWT), LIVE-TLS-NOSSL, LIVE-TLS-VERSION (secure transport for assertions) | **Full** |
+| PR.AA-05 | Access permissions, entitlements, and authorizations are defined with least privilege and separation of duties | SA-AWS-01 (IAM wildcard detection), SA-GCP-01 (primitive role detection), SA-AZURE-01 (excessive role assignments), SA-RAILS-01 (mass assignment), SA-SPRING-05 (@PreAuthorize), SA-DOTNET-03 ([AllowAnonymous]), SA-BLAZOR-04 ([Authorize] with prerender), SA-NEST-01 (Guards), SA-40, SA-LLM-28, SA-LLM-38 | **Full** |
 | PR.AA-06 | Physical access to assets is managed, monitored, and enforced | N/A — physical access | **N/A** |
 | PR.DS | Data Security | | |
-| PR.DS-01 | The confidentiality, integrity, and availability of data-at-rest are protected | SA-*-crypto (encryption algorithm validation), SA-AWS-10 (S3 encryption), SA-GCP-08 (Cloud Storage encryption), SA-AZURE-08 (blob encryption), cryptography-guide.md | **Full** |
-| PR.DS-02 | The confidentiality, integrity, and availability of data-in-transit are protected | LIVE-TLS-01 (TLS 1.2+ enforcement), LIVE-TLS-02 (certificate validity), LIVE-TLS-03 (strong cipher suites), LIVE-TLS-04 (HSTS preload), LIVE-HDR-04 (Strict-Transport-Security), SA-*-crypto (transport encryption) | **Full** |
-| PR.DS-10 | The confidentiality, integrity, and availability of data-in-use are protected | SA-*-secrets (runtime secret exposure), SA-REACT-05 (client-side env exposure), SA-NEXT-05 (NEXT_PUBLIC_ leaks), security-logging.md (sensitive data in logs) | **Partial** |
-| PR.DS-11 | Backups of data are created, protected, maintained, and tested | SA-AWS-05 (backup config), SA-GCP-05, SA-AZURE-05 (backup verification) | **Supporting** |
+| PR.DS-01 | The confidentiality, integrity, and availability of data-at-rest are protected | SA-23, SA-24, SA-47, SA-PY-09, SA-PY-10, SA-JAVA-08, SA-JAVA-10, SA-CS-06, SA-NODE-12, SA-RB-12, SA-IOS-08 (weak algorithm detection), SA-AWS-05, SA-AWS-06 (S3 public access), SA-AWS-10 (KMS key rotation), SA-GCP-04, SA-GCP-05 (Cloud Storage access), SA-AZURE-03 (blob public access), cryptography-guide.md | **Partial** |
+| PR.DS-02 | The confidentiality, integrity, and availability of data-in-transit are protected | LIVE-TLS-VERSION (TLS version), LIVE-TLS-NOSSL (no HTTPS), LIVE-HDR-HSTS (Strict-Transport-Security), SA-GO-06, SA-GO-11, SA-SH-03, SA-KT-04, SA-IOS-02, SA-ANDROID-05 (TLS verification and cleartext) | **Full** |
+| PR.DS-10 | The confidentiality, integrity, and availability of data-in-use are protected | scripts/scanners/secrets.sh, SA-SEC-01 through SA-SEC-03 (runtime secret exposure), SA-NEXT-03 (NEXT_PUBLIC_ leaks), SA-NUXT-03 (runtimeConfig.public leaks), security-logging.md (sensitive data in logs) | **Partial** |
+| PR.DS-11 | Backups of data are created, protected, maintained, and tested | None directly | **N/A** |
 | PR.PS | Platform Security | | |
-| PR.PS-01 | The configuration of the IT asset is managed and maintained | **IaC Configuration:** SA-AWS-07 (CloudFormation), SA-AWS-08 (Terraform), SA-GCP-07 (Terraform/GCP), SA-AZURE-07 (ARM/Bicep), iac-security.md **Application Config:** SA-DJANGO-04 (DEBUG), SA-FLASK-04 (debug), SA-SPRING-04 (actuator), SA-DOTNET-04 (errors), SA-NEXT-04 (next.config.js) **Cloud Config:** SA-AWS-09 (security groups), SA-AWS-10 (S3 policies), SA-GCP-06 (firewall), SA-AZURE-06 (NSG) | **Full** |
+| PR.PS-01 | The configuration of the IT asset is managed and maintained | **IaC Configuration:** SA-IAC-01 through SA-IAC-10, SA-AWS-12 (Terraform/CloudFormation), SA-KUBE-01 through SA-KUBE-08, iac-security.md **Application Config:** SA-DJANGO-03 (DEBUG), SA-FLASK-04 (debug), SA-SPRING-03 (actuator), SA-LARAVEL-05 (APP_DEBUG), SA-WP-08, SA-GRAPHQL-02 **Cloud Config:** SA-AWS-09 (security groups), SA-AWS-05, SA-AWS-06 (S3 policies), SA-GCP-08 (firewall), SA-AZURE-06 (NSG) | **Full** |
 | PR.PS-02 | Software is maintained, replaced, and removed commensurate with risk | Dependency scanning (CVE detection triggers update), supply-chain-security.md (outdated dependency detection) | **Partial** |
 | PR.PS-03 | Hardware is maintained, replaced, and removed commensurate with risk | N/A — hardware lifecycle | **N/A** |
-| PR.PS-04 | Log records are generated and made available for continuous monitoring | SA-JS-14, SA-PY-14, SA-JAVA-14, SA-CS-14, SA-GO-14, SA-NODE-14 (logging implementation), SA-AWS-03 (CloudTrail), SA-GCP-03 (Audit Logs), SA-AZURE-03 (Monitor), security-logging.md | **Full** |
-| PR.PS-05 | Installation and execution of unauthorized software is prevented | supply-chain-security.md (lockfile integrity, dependency confusion prevention), SA-*-dep (approved dependency validation) | **Partial** |
-| PR.PS-06 | Secure software development practices are integrated into the software development life cycle | **All 408 scanning checkpoints**, CI/CD security pipeline, OWASP Top 10 coverage, CWE Top 25 coverage, automated-scanning.md | **Full** |
+| PR.PS-04 | Log records are generated and made available for continuous monitoring | SA-48 (log injection), SA-GO-09 (unstructured logging), SA-EX-04, SA-ANDROID-10, SA-IOS-10 (sensitive data in logs), SA-AWS-11 (CloudTrail), SA-GCP-10 (audit log exemptions), SA-AZURE-09 (diagnostic settings), security-logging.md | **Full** |
+| PR.PS-05 | Installation and execution of unauthorized software is prevented | supply-chain-security.md (lockfile integrity, dependency confusion prevention), SA-DEP-01, SA-DEP-02, SA-SC-01, SA-SC-02 (approved dependency validation) | **Partial** |
+| PR.PS-06 | Secure software development practices are integrated into the software development life cycle | **All 592 scanning checkpoints**, CI/CD security pipeline, OWASP Top 10 coverage, CWE Top 25 coverage, automated-scanning.md | **Full** |
 | PR.IR | Technology Infrastructure Resilience | | |
-| PR.IR-01 | Networks and environments are protected from unauthorized logical access and usage | SA-AWS-09 (security groups), SA-AWS-10 (NACLs), SA-GCP-06 (VPC firewall), SA-AZURE-06 (NSG), LIVE-CORS-* (origin restrictions), LIVE-HDR-01 (CSP) | **Full** |
+| PR.IR-01 | Networks and environments are protected from unauthorized logical access and usage | SA-AWS-09 (security groups), SA-GCP-08 (VPC firewall), SA-AZURE-06 (NSG), SA-IAC-09, SA-KUBE-05, LIVE-CORS-WILDCARD (origin restrictions), LIVE-HDR-CSP | **Full** |
 | PR.IR-02 | The organization's technology assets are protected from environmental threats | N/A — physical/environmental | **N/A** |
-| PR.IR-03 | Mechanisms are implemented to achieve resilience requirements in normal and adverse situations | SA-AWS-05, SA-GCP-05, SA-AZURE-05 (multi-AZ, auto-scaling, redundancy checks) | **Supporting** |
-| PR.IR-04 | Adequate resource capacity to ensure availability is maintained | SA-AWS-05, SA-GCP-05, SA-AZURE-05 (capacity/scaling configuration checks) | **Supporting** |
+| PR.IR-03 | Mechanisms are implemented to achieve resilience requirements in normal and adverse situations | None directly | **N/A** |
+| PR.IR-04 | Adequate resource capacity to ensure availability is maintained | SA-LLM-29, SA-LLM-40 (resource limits), SA-API-03 (rate limiting) | **Supporting** |
 
 ---
 
@@ -110,14 +110,14 @@ Strong checkpoint coverage in this function through runtime checks and automated
 | NIST CSF 2.0 ID | Category / Subcategory | Related Checkpoints | Coverage |
 |---|---|---|---|
 | DE.CM | Continuous Monitoring | | |
-| DE.CM-01 | Networks and network services are monitored to find potentially adverse events | LIVE-TLS-* (TLS monitoring), LIVE-HDR-* (header monitoring), LIVE-CORS-* (CORS monitoring), SA-AWS-04 (CloudWatch), SA-GCP-04 (Cloud Monitoring), SA-AZURE-04 (Azure Monitor) | **Full** |
+| DE.CM-01 | Networks and network services are monitored to find potentially adverse events | LIVE-HDR-* (header checks), LIVE-TLS-NOSSL, LIVE-TLS-VERSION (TLS checks), LIVE-CORS-WILDCARD, LIVE-CORS-CREDS (CORS checks) | **Partial** |
 | DE.CM-02 | The physical environment is monitored to find potentially adverse events | N/A — physical monitoring | **N/A** |
-| DE.CM-03 | Personnel activity and technology usage are monitored to find potentially adverse events | SA-AWS-03 (CloudTrail — API activity logging), SA-GCP-03 (Audit Logs), SA-AZURE-03 (Activity Log), security-logging.md (application-level activity logging) | **Partial** |
+| DE.CM-03 | Personnel activity and technology usage are monitored to find potentially adverse events | SA-AWS-11 (CloudTrail — API activity logging), SA-GCP-10 (audit log exemptions), SA-AZURE-09 (diagnostic settings), security-logging.md (application-level activity logging) | **Partial** |
 | DE.CM-06 | External service provider activities and services are monitored to find potentially adverse events | Dependency CVE monitoring (continuous), supply-chain-security.md (package registry monitoring) | **Partial** |
-| DE.CM-09 | Computing hardware and software, runtime environments, and their data are monitored to find potentially adverse events | **All LIVE-* runtime checkpoints**, SA-AWS-04 (CloudWatch alarms), SA-GCP-04 (monitoring alerts), SA-AZURE-04 (Monitor alerts), all CI/CD continuous scanning | **Full** |
+| DE.CM-09 | Computing hardware and software, runtime environments, and their data are monitored to find potentially adverse events | **All LIVE-* runtime checkpoints**, SA-AWS-11, SA-GCP-10, SA-AZURE-09 (cloud audit logging), all CI/CD continuous scanning | **Partial** |
 | DE.AE | Adverse Event Analysis | | |
 | DE.AE-02 | Potentially adverse events are analyzed to better understand associated activities | CVSS v4.0 scoring (cvss-scoring.md) — impact and exploitability analysis, CWE classification, OWASP category mapping | **Partial** |
-| DE.AE-03 | Information is correlated from multiple sources | Cross-reference between static analysis (SA-*), runtime checks (LIVE-*), CVE database, and CWE/OWASP mappings | **Partial** |
+| DE.AE-03 | Information is correlated from multiple sources | Cross-reference between static analysis checkpoints (SA- IDs), runtime checks (LIVE- IDs), CVE database, and CWE/OWASP mappings | **Partial** |
 | DE.AE-04 | The estimated impact and scope of adverse events are understood | CVSS v4.0 scoring provides quantified impact/scope, severity classification (Critical/High/Medium/Low/Info) | **Full** |
 | DE.AE-06 | Information on adverse events is provided to authorized staff and tools | Structured scan output (JSON), CI/CD pipeline integration, severity-based alerting | **Partial** |
 | DE.AE-07 | Cyber threat intelligence and other contextual information are integrated into the analysis | CVE database (cve-database.md), CWE Top 25 (cwe-top25.md), OWASP Top 10 (owasp-top10.md), modern-attacks.md | **Partial** |
@@ -150,7 +150,7 @@ Recovery is primarily procedural and operational. RC.RP-01/02/04/05/06 and RC.CO
 
 | NIST CSF 2.0 ID | Category / Subcategory | Related Checkpoints | Coverage |
 |---|---|---|---|
-| RC.RP-03 | Integrity of backups and restoration assets is verified | SA-AWS-05, SA-GCP-05, SA-AZURE-05 (backup configuration checks) | **Supporting** |
+| RC.RP-03 | Integrity of backups and restoration assets is verified | None directly | **N/A** |
 
 ---
 
@@ -160,28 +160,28 @@ Recovery is primarily procedural and operational. RC.RP-01/02/04/05/06 and RC.CO
 |---|---|---|---|---|---|
 | GOVERN (GV) | 28 | 0 | 3 | 9 | 16 |
 | IDENTIFY (ID) | 21 | 3 | 5 | 5 | 8 |
-| PROTECT (PR) | 19 | 9 | 4 | 3 | 3 |
-| DETECT (DE) | 11 | 3 | 5 | 1 | 2 |
+| PROTECT (PR) | 19 | 8 | 4 | 2 | 5 |
+| DETECT (DE) | 11 | 1 | 7 | 1 | 2 |
 | RESPOND (RS) | 13 | 0 | 2 | 5 | 6 |
-| RECOVER (RC) | 8 | 0 | 0 | 1 | 7 |
-| **Total** | **100** | **15** | **19** | **24** | **42** |
+| RECOVER (RC) | 8 | 0 | 0 | 0 | 8 |
+| **Total** | **100** | **12** | **21** | **22** | **45** |
 
 ### Coverage by Level
 
 | Coverage Level | Count | Percentage |
 |---|---|---|
-| Full | 15 | 15.0% |
-| Partial | 19 | 19.0% |
-| Supporting | 24 | 24.0% |
-| N/A | 42 | 42.0% |
-| **Addressable (Full + Partial + Supporting)** | **58** | **58.0%** |
+| Full | 12 | 12.0% |
+| Partial | 21 | 21.0% |
+| Supporting | 22 | 22.0% |
+| N/A | 45 | 45.0% |
+| **Addressable (Full + Partial + Supporting)** | **55** | **55.0%** |
 
 ### Strongest Coverage Areas
 
-1. **PR.AA (Identity Management, Authentication, Access Control)** — 5 of 6 subcategories at Full coverage
-2. **PR.DS (Data Security)** — 2 of 4 subcategories at Full coverage
+1. **PR.AA (Identity Management, Authentication, Access Control)** — 4 of 6 subcategories at Full coverage
+2. **PR.DS (Data Security)** — 1 of 4 subcategories at Full coverage
 3. **PR.PS (Platform Security)** — 3 of 6 subcategories at Full coverage
-4. **DE.CM (Continuous Monitoring)** — 2 of 5 addressable subcategories at Full coverage
+4. **DE.CM (Continuous Monitoring)** — runtime and cloud audit-log checks at Partial coverage
 5. **ID.RA (Risk Assessment)** — 3 of 10 subcategories at Full coverage
 
 ---
@@ -191,7 +191,7 @@ Recovery is primarily procedural and operational. RC.RP-01/02/04/05/06 and RC.CO
 ### Functions with No or Minimal Coverage
 
 - **GOVERN (GV)** — 0 Full, 3 Partial. Inherently organizational. GV.SC (Supply Chain) has strongest coverage via supply-chain-security.md. **Recommendation:** Add SBOM generation for GV.SC-04.
-- **RECOVER (RC)** — 0 Full, 0 Partial. Entirely procedural. Appropriately outside scope; backup config checks (SA-AWS/GCP/AZURE-05) are the sole contribution.
+- **RECOVER (RC)** — 0 Full, 0 Partial. Entirely procedural. Appropriately outside scope; no checkpoint contributes.
 - **RESPOND (RS)** — 0 Full, 2 Partial. Primarily procedural. **Recommendation:** Add IR-* checkpoint series for incident response automation (auto-blocking, rollback triggers, circuit breakers).
 
 ### Key N/A Subcategories
@@ -202,10 +202,10 @@ Physical controls (ID.AM-01, DE.CM-02, PR.AA-06) and procedural controls (RS.MA-
 
 | Proposed Series | NIST CSF Category | Description |
 |---|---|---|
-| SA-*-SBOM | GV.SC-04, ID.AM-02 | Software Bill of Materials generation and validation |
+| SBOM (new series) | GV.SC-04, ID.AM-02 | Software Bill of Materials generation and validation |
 | IR-* | RS.MA, RS.MI | Incident response automation verification (circuit breakers, auto-blocking, rollback) |
-| SA-*-NOTIFY | RS.CO | Security event notification configuration validation |
-| SA-*-BASELINE | PR.PS-01 | Configuration baseline drift detection |
+| NOTIFY (new series) | RS.CO | Security event notification configuration validation |
+| BASELINE (new series) | PR.PS-01 | Configuration baseline drift detection |
 
 ---
 

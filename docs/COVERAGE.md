@@ -19,10 +19,10 @@ What the skill checks, by language, framework and platform.
 
 | | |
 |---|---|
-| Checkpoints | 569 (528 mechanical + 41 LLM review) |
+| Checkpoints | 592 (547 mechanical + 45 LLM review) |
 | Reference files | 86 |
 | Scanner modules | 32 |
-| Eval fixtures | 558 |
+| Eval fixtures | 596 |
 | Languages | 15 |
 | Frameworks | 26 |
 | Cloud providers | 3 (AWS, GCP, Azure) |
@@ -159,7 +159,7 @@ CSRF (missing tokens, SameSite cookie bypass), IDOR/BOLA (direct object referenc
 
 ### Compliance Mapping
 
-Each checkpoint is mapped to relevant controls across 7 frameworks:
+Each checkpoint is mapped to relevant controls across 16 frameworks:
 
 | Framework | Coverage |
 |---|---|
@@ -170,3 +170,12 @@ Each checkpoint is mapped to relevant controls across 7 frameworks:
 | **GDPR Article 32** | Security of processing (encryption, resilience, testing) |
 | **NIST CSF 2.0** | Identify, Protect, Detect, Respond, Recover functions |
 | **EU AI Act** | Article 15 (accuracy, robustness, cybersecurity), Article 9 (risk management) |
+| **NIS2** | Article 21(2) risk-management measures, Article 23 reporting, Implementing Regulation 2024/2690 |
+| **DORA** | ICT risk management (Art. 5-16), testing (Art. 24-27), ICT third-party risk (Art. 28-30) |
+| **Cyber Resilience Act** | Annex I essential requirements and vulnerability handling, Article 14 reporting |
+| **NIST SP 800-53 Rev. 5** | AC, AU, CM, IA, RA, SA, SC, SI and SR families |
+| **CIS Controls v8.1** | All 18 controls, safeguards with IG1-IG3 |
+| **ISO/IEC 42001** | Annex A AI system lifecycle, data and supplier areas |
+| **ISO/IEC 27701:2025** | PII controller and processor controls |
+| **BIO2** | Dutch government baseline (via ISO 27002:2022) |
+| **NEN 7510 / 7512 / 7513** | Dutch healthcare information security, exchange and access logging |

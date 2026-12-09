@@ -70,7 +70,7 @@ def test_fixture(filepath: str, pattern: str, should_match: bool) -> tuple[bool,
 
 def main() -> int:
     if not os.path.isdir(EVALS_DIR):
-        raise AssertionError(f"Evals directory not found at {EVALS_DIR}. Expected 558 fixture pairs. If moved, update EVALS_DIR path.")
+        raise AssertionError(f"Evals directory not found at {EVALS_DIR}. Expected 596 fixture pairs. If moved, update EVALS_DIR path.")
 
     patterns = load_checkpoint_patterns()
     total = 0
@@ -123,7 +123,7 @@ def main() -> int:
     if total == 0:
         print("No fixture tests found — this is OK during initial setup")
     if total > 0 and total < 500:
-        raise AssertionError(f"Expected ~558 fixture tests, but only found {total}. The evals/ path may be wrong or incomplete.")
+        raise AssertionError(f"Expected ~596 fixture tests, but only found {total}. The evals/ path may be wrong or incomplete.")
     return 0
 
 

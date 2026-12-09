@@ -203,6 +203,15 @@ else
     echo "INFO: No Cargo.lock found — skipping dependency check"
 fi
 
+# === Deep bug classes (resource-exhaustion, protocols-and-rpc, tenant-isolation, memory-safety-and-ipc) ===
+
+HITS=$(scan_rs 'mem::transmute(_copy)?[[:space:]]*(::[[:space:]]*<|\()' 20)
+if [[ -n "$HITS" ]]; then
+    echo "WARNING [SA-RS-13]: mem::transmute: use from_le_bytes, TryFrom or a checked cast:"
+    echo "$HITS" | head -5
+    WARNINGS=$((WARNINGS + 1))
+fi
+
 # === Output results for dispatcher ===
 echo ""
 echo "--- Rust Scanner Results ---"
