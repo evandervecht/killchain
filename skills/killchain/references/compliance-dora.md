@@ -53,7 +53,7 @@ Maps DORA Chapter II (ICT risk management, Articles 5-16), Chapter III (incident
 | 10 | Vulnerability and patch management: automated vulnerability scanning and assessment, trustworthy vulnerability sources, check that third-party providers handle and report vulnerabilities | SA-DEP-01, SA-DEP-02, SA-SAST-02, CVE enrichment, `scripts/dependency-sandbox.sh` | **Partial** -- scanning and sourcing; patch timelines and provider reporting are organisational |
 | 12 | Logging | security-logging.md, SA-48, SA-AWS-11, SA-GCP-10 | **Partial** |
 | 13, 14 | Network security management; securing information in transit | SA-AWS-09, SA-IAC-08, SA-IAC-09, SA-KUBE-05, protocols-and-rpc.md, TLS checks | **Partial** |
-| 16 | ICT systems acquisition, development and maintenance: source code reviews covering static and dynamic testing, security testing of internet-exposed systems, testing of software packages no later than the integration phase, integrity of source code, non-production environments hold only anonymised or randomised data, open-source and third-party code analysed before production | Whole static suite (source code review), SA-SAST-02, SA-DEP-02, SA-DEP-03, SA-GHA-03 (source and pipeline integrity), supply-chain-security.md, `/killchain skill` and `/killchain mcp` for third-party agent tooling, dependency sandbox for open-source packages | **Partial to Full** for the static half of source code review; dynamic testing, production-data rules for test environments and the action-plan tracking are not covered |
+| 16 | ICT systems acquisition, development and maintenance: source code reviews covering static and dynamic testing, security testing of internet-exposed systems, testing of software packages no later than the integration phase, integrity of source code, non-production environments hold only anonymised or randomised data, open-source and third-party code analysed before production | Whole static suite (source code review), SA-SAST-02, SA-DEP-02, SA-DEP-03, SA-GHA-03 (source and pipeline integrity), supply-chain-security.md, `/killchain-vet skill` and `/killchain-vet mcp` for third-party agent tooling, dependency sandbox for open-source packages | **Partial to Full** for the static half of source code review; dynamic testing, production-data rules for test environments and the action-plan tracking are not covered |
 | 17 | ICT change management | SA-GHA-01 through SA-GHA-08 | **Supporting** |
 | 20, 21 | Identity management; access control | SA-LLM-28, SA-LLM-31, SA-LLM-38, SA-API-01, SA-API-04, SA-AWS-01, authentication-patterns.md | **Partial** |
 | 22, 23 | ICT-related incident management policy and detection (Chapter III) | security-logging.md for log prerequisites | **N/A** (Supporting for logging) |
@@ -92,7 +92,7 @@ Maps DORA Chapter II (ICT risk management, Articles 5-16), Chapter III (incident
 | 28(3) | Register of information on all contractual arrangements with ICT third-party service providers | None (the dependency inventory lists software components, not contracts) | **N/A** |
 | 28(4)-(8), 29 | Pre-contract assessment, concentration risk, exit strategies | `/killchain isitdeadyet` (abandoned or relicensed packages) informs exit planning for software dependencies | **Supporting** |
 | 30 | Key contractual provisions (service descriptions, data locations, security requirements, incident assistance, access and audit rights, exit) | SA-AWS-01, SA-GCP-01, SA-AZURE-01 and the other cloud checks cover how the cloud service is configured, not the contract | **Supporting** |
-| Technical side of third-party components | Open-source and vendor code is part of the supply chain | SA-SC-01, SA-SC-02, SA-DEP-01, SA-DEP-02, SA-GHA-03, SA-AI-04, supply-chain-security.md, dependency sandbox, `/killchain skill`, `/killchain mcp` | **Partial** -- evidence of component risk that feeds the Art. 28 assessment |
+| Technical side of third-party components | Open-source and vendor code is part of the supply chain | SA-SC-01, SA-SC-02, SA-DEP-01, SA-DEP-02, SA-GHA-03, SA-AI-04, supply-chain-security.md, dependency sandbox, `/killchain-vet skill`, `/killchain-vet mcp` | **Partial** -- evidence of component risk that feeds the Art. 28 assessment |
 
 ---
 
@@ -120,7 +120,7 @@ Maps DORA Chapter II (ICT risk management, Articles 5-16), Chapter III (incident
 
 1. Confirm that the entity is a financial entity under Art. 2 and whether the simplified framework (Art. 16) applies; this changes which RTS Title applies.
 2. Run a full scan with `findings.json`; keep the dashboard as dated evidence for Art. 25(1) and RTS Art. 10 and 16, and export SARIF (`dashboard.py --sarif`) into the entity's tooling if it tracks findings there.
-3. For ICT third-party components run the dependency scan, `/killchain isitdeadyet` and, for agent tooling, `/killchain skill` and `/killchain mcp`; hand the results to the person who owns the Art. 28 assessment.
+3. For ICT third-party components run the dependency scan, `/killchain isitdeadyet` and, for agent tooling, `/killchain-vet skill` and `/killchain-vet mcp`; hand the results to the person who owns the Art. 28 assessment.
 4. Report the N/A rows as open items for the ICT risk function; do not present a clean scan as DORA compliance.
 
 ---

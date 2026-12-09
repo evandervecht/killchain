@@ -30,7 +30,7 @@ Most PIMS controls (lawful basis, consent records, data subject request handling
 | **Access to PII** (27002 5.15, 5.18, 8.3) | SA-40, SA-LLM-28 (IDOR), SA-API-01 (BOLA), SA-API-02 (excessive data exposure), SA-API-04, SA-GRAPHQL-04, SA-LLM-31, SA-AWS-01, SA-AZURE-02 | **Partial** |
 | **Data minimisation** (2019: 7.4.4) | SA-API-02 (excessive data exposure, mass assignment), SA-GRAPHQL-04 (sensitive field without authorization), SA-AI-LLM-02 (secrets and personal data loaded into agent context) | **Supporting** -- over-exposure in responses only; collection minimisation is a design review |
 | **Retention and deletion** (27002 8.10; 2019: 7.4.7) | None. Cloud lifecycle and TTL settings are not checked | **N/A** (gap) |
-| **Sub-processors and suppliers** (27002 5.19-5.22) | SA-DEP-01 to SA-DEP-03, SA-SC-01, SA-AI-04, SA-GHA-03, supply-chain-security.md, agent-skill-scan.md (third-party skills and MCP servers that receive personal data) | **Partial** |
+| **Sub-processors and suppliers** (27002 5.19-5.22) | SA-DEP-01 to SA-DEP-03, SA-SC-01, SA-AI-04, SA-GHA-03, supply-chain-security.md, the killchain-vet skill (third-party skills and MCP servers that receive personal data) | **Partial** |
 | **Transfers and disclosure to third parties** | SA-LLM-26 (SSRF), SA-AI-LLM-05, SA-FE-05 (CORS wildcard); no data-flow mapping to third countries | **Supporting** |
 | **Pseudonymisation / de-identification** | None | **N/A** (gap) |
 | **Secrets and credentials protecting PII stores** (27002 8.4, 5.17) | SA-02 to SA-06, SA-SEC-01 to SA-SEC-04, SA-DEP-03 (gitleaks), SA-IAC-02, SA-IAC-03, SA-AWS-12, SA-KUBE-08 | **Full** for source and config exposure |

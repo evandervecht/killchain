@@ -48,12 +48,14 @@ A security auditor for your AI coding agent. The skill finds vulnerabilities in 
 
 It is an [Agent Skill](https://agentskills.io), so it works in Claude Code, Cursor, GitHub Copilot and other agents that support the standard. Forked from [netresearch/security-audit-skill](https://github.com/netresearch/security-audit-skill), which focused on PHP and TYPO3.
 
+The repository ships two skills: `killchain` for audits, and `killchain-vet`, a small one that vets an agent skill or MCP server before you install it. Install either or both.
+
 <p align="center"><img src="assets/dashboard.png" alt="Findings dashboard with verdict counts, two attack chains shown step by step, a NIS2 compliance view with the controls that have findings, and a filterable list of findings including an unpinned MCP server and disabled post-quantum TLS"></p>
 <p align="center"><sub>Demo data.</sub></p>
 
 ## What it does
 
-- **Detects the stack** and loads only the references that match it, from 99 reference guides.
+- **Detects the stack** and loads only the references that match it, from 98 reference guides.
 - **Scans with 592 checkpoints:** 547 regex checks and 45 review prompts, backed by 596 vulnerable and safe test fixtures.
 - **Hunts in parallel:** one agent per area of the project (each service, access control, secrets and dependencies, IaC and CI). Without subagents it reviews the areas one by one.
 - **Verifies every finding:** a fresh agent tries to disprove each candidate. Only what survives is `confirmed`; the rest is `unproven`, `hardening` or `refuted`.
@@ -66,7 +68,7 @@ It is an [Agent Skill](https://agentskills.io), so it works in Claude Code, Curs
 - **Covers deep bug classes:** resource exhaustion, protocols and RPC (request smuggling, gRPC, brokers, webhooks), tenant isolation and data lifecycle, unsafe code and local IPC.
 - **Checks dependency health:** optional lookup of abandoned, deprecated and relicensed packages through the isitdeadyet.dev MCP server (paid plan).
 - **Audits a repository by URL:** clones it and reads it without building or running anything.
-- **Vets agent skills and MCP servers** for prompt injection, tool poisoning, hidden instructions and data exfiltration.
+- **Vets agent skills and MCP servers** for prompt injection, tool poisoning, hidden instructions and data exfiltration, before you install them. This is a separate skill, `killchain-vet`, so you can install it on its own.
 - **Checks post-quantum readiness:** TLS configs that drop hybrid ML-KEM key exchange, and draft Kyber/Dilithium that should be FIPS 203/204/205.
 - **Runs in your editor too:** MCP server, LSP server, VS Code extension and JetBrains plugin.
 
@@ -76,6 +78,7 @@ It is an [Agent Skill](https://agentskills.io), so it works in Claude Code, Curs
 
 ```sh
 npx skills add https://github.com/evandervecht/killchain --skill killchain
+npx skills add https://github.com/evandervecht/killchain --skill killchain-vet   # optional: vet skills and MCP servers
 ```
 
 **From source:**
@@ -102,9 +105,9 @@ Or use a mode:
 ```
 /killchain                        # audit the current project
 /killchain target <git url>       # clone another repository and audit it, without running its code
-/killchain skill <name>           # vet an installed agent skill: CLEAN, REVIEW or DANGEROUS
-/killchain skill owner/repo [name] # vet one before installing: also a GitHub URL, a .../tree/<ref>/<folder> URL or any git URL
-/killchain mcp <name|repo>        # the same for an MCP server: tool poisoning, rug pulls, exfiltration
+/killchain-vet skill <name>       # vet an installed agent skill: CLEAN, REVIEW or DANGEROUS (separate killchain-vet skill)
+/killchain-vet skill owner/repo [name] # vet one before installing: also a GitHub URL, a .../tree/<ref>/<folder> URL or any git URL
+/killchain-vet mcp <name|repo>    # the same for an MCP server: tool poisoning, rug pulls, exfiltration
 /killchain compliance nis2,iso27001 # the audit as evidence per control; also your own framework as .md or .json
 /killchain isitdeadyet            # dependency health through the isitdeadyet.dev MCP server
 ```
@@ -117,7 +120,7 @@ Or run the scripts yourself:
 ./scripts/security-audit-dispatcher.sh /path/to/project                 # scan, stack auto-detected
 ./scripts/dependency-sandbox.sh pnpm-project ./pnpm-lock.yaml           # install dependencies in the sandbox
 ./skills/killchain/scripts/github-security-audit.sh owner/repo     # GitHub repository settings
-./skills/killchain/scripts/skill-scan.sh ~/.claude/skills/<skill>  # vet an agent skill or MCP server's source
+./skills/killchain-vet/scripts/skill-scan.sh ~/.claude/skills/<skill>  # vet an agent skill or MCP server's source
 uv run ./skills/killchain/scripts/dashboard.py findings.json       # build dashboard.html (python3 works too)
 ```
 
@@ -157,7 +160,7 @@ Every audit writes `findings.json`; the dashboard is only a view of it. Three wa
 
 | Cloudflare guide | Killchain references | Missing in Killchain |
 |---|---|---|
-| `AI-AND-LLM` | [llm-security](skills/killchain/references/llm-security.md), [agent-skill-scan](skills/killchain/references/agent-skill-scan.md) | Nothing found |
+| `AI-AND-LLM` | [llm-security](skills/killchain/references/llm-security.md), [agent-skill-scan](skills/killchain-vet/references/agent-skill-scan.md) | Nothing found |
 | `CLIENT-SIDE` | [frontend-security](skills/killchain/references/frontend-security.md), [security-headers](skills/killchain/references/security-headers.md), the framework guides | Service workers, cross-site leaks |
 | `CLOUD-AND-DEPLOYMENT` | [aws](skills/killchain/references/aws-security.md), [azure](skills/killchain/references/azure-security.md), [gcp](skills/killchain/references/gcp-security.md), [kubernetes](skills/killchain/references/kubernetes-security.md), [iac](skills/killchain/references/iac-security.md) | Nothing found |
 | `SUPPLY-CHAIN-AND-RELEASE` | [supply-chain-security](skills/killchain/references/supply-chain-security.md), [ci-security-pipeline](skills/killchain/references/ci-security-pipeline.md), [github-actions-security](skills/killchain/references/github-actions-security.md) | Nothing found |

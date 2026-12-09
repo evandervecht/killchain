@@ -134,7 +134,7 @@ Other Control 8 safeguards: N/A (collection and retention in running systems).
 
 | Safeguard | Title | IG | Related Checkpoints | Coverage |
 |---|---|---|---|---|
-| 10.1 | Deploy and Maintain Anti-Malware Software | IG1 | `scripts/skill-scan.sh` and agent-skill-scan.md (vetting an agent skill or MCP server before trusting it), `dependency-sandbox.sh` (install and observe a package). This is pre-adoption vetting of code, not endpoint anti-malware | **Supporting** |
+| 10.1 | Deploy and Maintain Anti-Malware Software | IG1 | the killchain-vet skill (vetting an agent skill or MCP server before trusting it), `dependency-sandbox.sh` (install and observe a package). This is pre-adoption vetting of code, not endpoint anti-malware | **Supporting** |
 
 Other Control 10 safeguards: N/A.
 
@@ -156,7 +156,7 @@ Other Control 12 safeguards: N/A.
 | Safeguard | Title | IG | Related Checkpoints | Coverage |
 |---|---|---|---|---|
 | 15.1 | Establish and Maintain an Inventory of Service Providers | IG1 | Dependency list and SA-AI-LLM-05 (AI supply chain) show third-party components in code; contracts and providers are not inventoried | **Supporting** |
-| 15.5 | Assess Service Providers | IG3 | agent-skill-scan.md (vetting a skill or MCP server: `/killchain skill`, `/killchain mcp`) | **Supporting** |
+| 15.5 | Assess Service Providers | IG3 | the killchain-vet skill (vetting a skill or MCP server: `/killchain-vet skill`, `/killchain-vet mcp`) | **Supporting** |
 
 Other Control 15 safeguards: N/A (policy, contracts, decommissioning).
 

@@ -69,7 +69,7 @@ Part I point (1) requires an appropriate level of cybersecurity based on the ris
 
 | Article | Obligation | Related Checkpoints / Features | Coverage |
 |---|---|---|---|
-| 13(5) | Due diligence when integrating third-party components, including free and open-source components | Dependency vulnerability and lockfile checks, `scripts/dependency-sandbox.sh` (install and observe a package before trusting it), `/killchain isitdeadyet` (abandoned, deprecated, relicensed), `/killchain skill` and `/killchain mcp` for agent components, supply-chain-security.md | **Partial to Full** -- the technical half of due diligence |
+| 13(5) | Due diligence when integrating third-party components, including free and open-source components | Dependency vulnerability and lockfile checks, `scripts/dependency-sandbox.sh` (install and observe a package before trusting it), `/killchain isitdeadyet` (abandoned, deprecated, relicensed), `/killchain-vet skill` and `/killchain-vet mcp` for agent components, supply-chain-security.md | **Partial to Full** -- the technical half of due diligence |
 | 13(6) | Report vulnerabilities found in a component to its maintainer and remediate | findings.json lists the affected component and fix; reporting is manual | **Supporting** |
 | 13(7) | Systematically document cybersecurity aspects and known vulnerabilities | findings.json and the HTML dashboard as dated, per-commit records | **Supporting** |
 | 13(2)-(4) | Cybersecurity risk assessment, documented and part of the technical documentation | CVSS v4.0 scoring and findings as input | **Supporting** -- the assessment is a manufacturer document |
@@ -117,7 +117,7 @@ Manufacturers notify the CSIRT designated as coordinator and ENISA simultaneousl
 1. Establish whether the item is a product with digital elements, who the manufacturer is, and whether open-source supply is commercial. Do not decide this from the code.
 2. Run a full scan with `findings.json` and use the dashboard as dated, per-commit evidence for Part I (2)(a) and Part II (3). Export SARIF (`dashboard.py --sarif`) for the manufacturer's code scanning platform.
 3. Walk Part I (2)(a) to (m) in order; for each row either cite the checkpoint evidence or record an open item. Treat Supporting and N/A rows as the manufacturer's to evidence.
-4. For Part II (1) and Art. 13(5), generate the SBOM with the command in automated-scanning.md, run `/killchain isitdeadyet`, and vet third-party skills and MCP servers with `/killchain skill` and `/killchain mcp`.
+4. For Part II (1) and Art. 13(5), generate the SBOM with the command in automated-scanning.md, run `/killchain isitdeadyet`, and vet third-party skills and MCP servers with `/killchain-vet skill` and `/killchain-vet mcp`.
 5. Mention the dates: reporting under Art. 14 already applies from 11 September 2026; the rest from 11 December 2027.
 
 ---

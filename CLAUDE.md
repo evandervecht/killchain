@@ -26,7 +26,8 @@ cd packages/lsp-server && npm run build
 ## Repository Structure
 
 - `skills/killchain/` — Skill entry point, checkpoints, references (what `npx skills add` installs)
-- `skills/killchain/references/` — 99 security reference files
+- `skills/killchain-vet/` — Separate skill: vets an agent skill or MCP server before install (`skill-scan.sh`, `agent-skill-scan.md`)
+- `skills/killchain/references/` — 98 security reference files
 - `skills/killchain/checkpoints.yaml` — 592 checkpoints (547 mechanical + 45 LLM)
 - `evals/` — 596 eval fixture tests (vulnerable + safe pairs)
 - `scripts/scanners/` — 32 per-language/framework scanner modules

@@ -26,7 +26,7 @@ Controls not listed are organisational, people or physical and are **N/A** for a
 | 5.7 Threat intelligence | cve-database.md, cve-patterns.md, modern-attacks.md, `/killchain isitdeadyet` | **Supporting** |
 | 5.15, 5.18 Access control, access rights | SA-AWS-01, SA-AWS-02, SA-AWS-04, SA-AZURE-02, SA-API-01, SA-API-04, SA-LLM-31, SA-LLM-38, SA-GRAPHQL-04 | **Partial** |
 | 5.17 Authentication information | SA-04 to SA-06, SA-DJANGO-05, SA-FLASK-05, SA-LLM-35, SA-PY-09, SA-23, SA-24, authentication-patterns.md | **Partial** |
-| 5.19-5.22 Supplier and ICT supply chain security | SA-DEP-01 to SA-DEP-03, SA-SC-01, SA-GHA-03, SA-IAC-04, SA-KUBE-07, SA-AI-04, supply-chain-security.md, `/killchain skill` and `/killchain mcp` (agent-skill-scan.md) | **Partial** |
+| 5.19-5.22 Supplier and ICT supply chain security | SA-DEP-01 to SA-DEP-03, SA-SC-01, SA-GHA-03, SA-IAC-04, SA-KUBE-07, SA-AI-04, supply-chain-security.md, `/killchain-vet skill` and `/killchain-vet mcp` | **Partial** |
 | 5.23 Cloud services | SA-AWS-*, SA-GCP-*, SA-AZURE-*, iac-security.md, aws-security.md, gcp-security.md, azure-security.md | **Partial** |
 | 5.28 Collection of evidence | findings.json with findings.schema.json, SARIF export (`dashboard.py --sarif`), timestamped scan output | **Supporting** |
 | 5.34 Privacy and PII protection | security-logging.md, SA-48, SA-LLM-30, SA-API-02; see compliance-gdpr.md | **Supporting** |
@@ -34,7 +34,7 @@ Controls not listed are organisational, people or physical and are **N/A** for a
 | 8.3 Information access restriction | SA-40, SA-LLM-28, SA-API-01, SA-API-04, SA-LLM-31, SA-AI-LLM-07, tenant-isolation.md | **Partial** |
 | 8.4 Access to source code | SA-02 to SA-06, SA-SEC-01 to SA-SEC-04, SA-DEP-03 (gitleaks), SA-AI-01, SA-GHA-05, SA-GHA-01 | **Partial** |
 | 8.5 Secure authentication | SA-FASTAPI-06, SA-LLM-33 (JWT), SA-LLM-35, SA-LLM-25 (CSRF), SA-AWS-02 (conditions such as MFA), SA-49 (session fixation) | **Partial** |
-| 8.7 Protection against malware | skill-scan.sh (agent skills and MCP servers), supply-chain-security.md, SA-GHA-08 (remote script piped to shell) | **Partial** |
+| 8.7 Protection against malware | the killchain-vet skill (agent skills and MCP servers), supply-chain-security.md, SA-GHA-08 (remote script piped to shell) | **Partial** |
 | 8.8 Management of technical vulnerabilities | All checkpoints, SA-DEP-01 to SA-DEP-03, SA-SAST-01, SA-SAST-02, CVSS v4.0 (cvss-scoring.md), cve-database.md | **Full** |
 | 8.9 Configuration management | SA-DJANGO-03, SA-IAC-*, SA-KUBE-*, iac-security.md, kubernetes-security.md | **Full** |
 | 8.10 Information deletion | None | **N/A** (gap) |
@@ -72,7 +72,7 @@ Controls not listed are organisational, people or physical and are **N/A** for a
 ## Using this in an audit
 
 1. Scope the system and its hosting (cloud, Rijk, shared services).
-2. Run `/killchain`; add `/killchain skill` or `/killchain mcp` for AI tooling in use.
+2. Run `/killchain`; add `/killchain-vet skill` or `/killchain-vet mcp` for AI tooling in use.
 3. Record findings in `findings.json`, score with CVSS v4.0, export SARIF where the platform takes it.
 4. Cite the rows above as technical evidence next to the organisation's own BIO2 control documentation. Treat Partial as incomplete.
 

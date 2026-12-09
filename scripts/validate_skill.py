@@ -78,18 +78,23 @@ def validate_skill(path: Path) -> list[str]:
     return errs
 
 
-def plugin_version_errs() -> list[str]:
-    # Plugin installs read plugin.json; the skill's version is SKILL.md metadata.version.
-    skill_md = SKILLS_DIR / "killchain" / "SKILL.md"
-    try:
-        fm, _ = parse_frontmatter(skill_md.read_text())
-    except (ValueError, yaml.YAMLError) as e:
-        return [f"{skill_md}: {e}"]
-    skill_version = str((fm.get("metadata") or {}).get("version", ""))
-    plugin_version = json.loads(PLUGIN_JSON.read_text()).get("version", "")
-    if skill_version != plugin_version:
-        return [f"{PLUGIN_JSON}: version '{plugin_version}' does not match {skill_md} metadata.version '{skill_version}'"]
-    return []
+def plugin_errs(skills: list[Path]) -> list[str]:
+    # Plugin installs read plugin.json: every skill must be listed and share its version.
+    plugin = json.loads(PLUGIN_JSON.read_text())
+    listed = {Path(p).name for p in plugin.get("skills", [])}
+    errs = []
+    for skill_md in skills:
+        if skill_md.parent.name not in listed:
+            errs.append(f"{PLUGIN_JSON}: skills does not list {skill_md.parent}")
+        try:
+            fm, _ = parse_frontmatter(skill_md.read_text())
+        except (ValueError, yaml.YAMLError) as e:
+            errs.append(f"{skill_md}: {e}")
+            continue
+        skill_version = str((fm.get("metadata") or {}).get("version", ""))
+        if skill_version != plugin.get("version", ""):
+            errs.append(f"{PLUGIN_JSON}: version '{plugin.get('version')}' does not match {skill_md} metadata.version '{skill_version}'")
+    return errs
 
 
 def main() -> int:
@@ -101,7 +106,7 @@ def main() -> int:
     all_errs: list[str] = []
     for p in skills:
         all_errs += validate_skill(p)
-    all_errs += plugin_version_errs()
+    all_errs += plugin_errs(skills)
 
     if all_errs:
         print("Skill validation FAILED:")
