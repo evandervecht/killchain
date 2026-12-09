@@ -112,6 +112,56 @@ def sarif_failures(tmp: Path) -> list[str]:
     return fails
 
 
+CUSTOM_MD = """# My framework
+## Section A
+| Control | Title | Checks | Coverage |
+|---|---|---|---|
+| MY-1 | Object access | SA-API-01 | **Full** |
+| MY-2 | Policies | N/A | **N/A** |
+| MY-3 | Range | SA-04 to SA-06 | **Partial** |
+"""
+CUSTOM_JSON = {"title": "My JSON framework", "controls": [
+    {"control": "J-1", "title": "Output encoding", "checkpoints": ["SA-JS-06"], "coverage": "Full"},
+    {"control": "J-2", "title": "Training", "checkpoints": []},
+    {"control": "J-3", "title": "Shell", "checkpoints": []},
+]}
+
+
+def compliance_failures(tmp: Path) -> list[str]:
+    (tmp / "mine.md").write_text(CUSTOM_MD, encoding="utf-8")
+    (tmp / "mine-json.json").write_text(json.dumps(CUSTOM_JSON), encoding="utf-8")
+    data = copy.deepcopy(SAMPLE)
+    data["findings"][2]["controls"] = {"mine-json": ["J-3"]}  # model-suggested mapping
+    spec = f"iso27001,{tmp / 'mine.md'},{tmp / 'mine-json.json'}"
+    r = run(data, tmp / "comp.html", "--sarif", "--compliance", spec)
+    if r.returncode != 0:
+        return [f"--compliance run failed: {r.stderr}"]
+    html = (tmp / "comp.html").read_text(encoding="utf-8")
+    blob = html.split('<script id="data" type="application/json">', 1)[1].split("</script>", 1)[0]
+    fws = {fw["name"]: {c["control"]: c for c in fw["controls"]} for fw in json.loads(blob)["compliance"]}
+    fails = []
+    md, js = fws.get("mine", {}), fws.get("mine-json", {})
+    if md.get("MY-1", {}).get("findings") != ["SA-API-01-001"]:
+        fails.append(f"md framework: MY-1 not matched: {md.get('MY-1')}")
+    if md.get("MY-2", {}).get("status") != "not_covered":
+        fails.append("md framework: N/A control should be not_covered")
+    if "SA-05" not in md.get("MY-3", {}).get("checkpoints", []):
+        fails.append("md framework: range SA-04 to SA-06 not expanded")
+    if js.get("J-1", {}).get("findings") != ["SA-JS-06-001"] or js.get("J-2", {}).get("status") != "not_covered":
+        fails.append(f"json framework mapped wrong: {js}")
+    if js.get("J-3", {}).get("suggested") != ["SA-PY-03-001"]:
+        fails.append("json framework: controls field not shown as suggested")
+    if len(fws.get("iso27001", {})) < 20:
+        fails.append("built-in iso27001 not parsed")
+    tags = {t for x in json.loads((tmp / "comp.sarif").read_text(encoding="utf-8"))["runs"][0]["results"]
+            for t in x.get("properties", {}).get("tags", [])}
+    if not {"compliance/mine/MY-1", "compliance/mine-json/J-3"} <= tags:
+        fails.append(f"sarif: compliance tags missing: {tags}")
+    if run(SAMPLE, tmp / "x.html", "--compliance", "no-such-framework").returncode == 0:
+        fails.append("unknown framework accepted")
+    return fails
+
+
 def broken(change):
     data = copy.deepcopy(SAMPLE)
     change(data)
@@ -129,6 +179,7 @@ BAD = [
     ("cwe not in CWE-n form", lambda d: d["findings"][0].update(cwe="CWE-639 (IDOR)")),
     ("cvss not a 4.0 vector", lambda d: d["findings"][0].update(cvss="8.7")),
     ("unknown severity on an unproven finding", lambda d: d["findings"][2].update(severity="urgent")),
+    ("controls not a map of lists", lambda d: d["findings"][0].update(controls={"nis2": "(i)"})),
 ]
 
 SCHEMA_BLIND = {"chain step that is not a finding", "chain step that is refuted", "duplicate id"}
@@ -156,9 +207,10 @@ def main() -> int:
             if name not in SCHEMA_BLIND and not schema_errors(data):
                 failures.append(f"schema accepted: {name}")
         failures += sarif_failures(Path(tmp))
+        failures += compliance_failures(Path(tmp))
     for f in failures:
         print(f"FAIL {f}")
-    total = 3 + 2 * len(BAD) - len(SCHEMA_BLIND)  # sample, schema sample, sarif
+    total = 4 + 2 * len(BAD) - len(SCHEMA_BLIND)  # sample, schema sample, sarif, compliance
     print(f"{total - len(failures)}/{total} dashboard tests passed" if not failures else f"{len(failures)} failure(s)")
     return 1 if failures else 0
 
