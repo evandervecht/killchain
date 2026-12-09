@@ -179,6 +179,34 @@ uv run scripts/dashboard.py findings.json     # writes dashboard.html next to it
 
 The script checks the file first (required fields, known verdicts, chain steps that exist and are not refuted) and stops with the errors if it is wrong. `findings.schema.json` holds the same field rules (required fields, verdicts, severities, `CWE-n`, `CVSS:4.0/` vectors) for platforms that read the file; only the chain-step and duplicate-id checks are the script's alone. `location` is `file:line`, `file:line-end` or `file:line:col`. `--sarif` also writes `findings.sarif` (SARIF 2.1.0) next to `findings.json`: refuted records are left out, confirmed ones map severity to the SARIF level and `security-severity`, and the chains go in the run's `properties`. The dashboard is one HTML file with no external resources: verdict counts, attack chains step by step, and a filterable list of findings.
 
+### Compliance view
+
+`--compliance nis2,iso27001,./ours.md` adds one section per framework with three lists: controls with findings, controls whose mapped checks found nothing in this audit, and controls code scanning cannot cover. A finding matches a control when its `checkpoint` (or its id without the `-NNN`) is in the control's checks, or when its `controls` field names the control (shown as suggested). SARIF results get `compliance/<framework>/<control>` tags. It is evidence for an assessment, not a certification.
+
+A bare name loads `references/compliance-<name>.md`. A path loads the user's own framework:
+
+- **Markdown**, the same shape as the built-in files. Every table row is a control: the control in the first cell, its title in the second when the row has four or more cells, checkpoint ids anywhere in the row (`SA-04 to SA-06` expands), coverage in bold (`**Full**`, `**Partial**`, `**Supporting**`, `**N/A**`). A row with no checkpoint ids, or coverage `N/A`, `None` or `Procedural`, is not covered by code scanning. `#` headings become sections.
+
+  ```markdown
+  # Our security baseline
+  ## Access
+  | Control | Title | Checks | Coverage |
+  |---|---|---|---|
+  | SEC-1 | Object-level authorisation | SA-API-01, SA-API-05 | **Full** |
+  | SEC-2 | Access review | N/A | **N/A** |
+  ```
+
+- **JSON**, `{"title": ..., "controls": [...]}`; each control has `control` and `checkpoints` (may be empty), and optionally `title`, `section` and `coverage`:
+
+  ```json
+  {"title": "Our security baseline", "controls": [
+    {"control": "SEC-1", "title": "Object-level authorisation", "section": "Access", "checkpoints": ["SA-API-01", "SA-API-05"], "coverage": "Full"},
+    {"control": "SEC-2", "title": "Access review", "checkpoints": []}
+  ]}
+  ```
+
+The framework's name in `controls` and in the tags is the file name without its extension (and without `compliance-` for a built-in).
+
 Write both files to `~/security-audit-reports/<project>/`. Put them inside the audited repository only when the user asks, and then remind them not to commit a list of open vulnerabilities.
 
 ## Cost control

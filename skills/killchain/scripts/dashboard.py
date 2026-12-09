@@ -5,10 +5,14 @@
 # ///
 """Turn an audit's findings.json into one self-contained dashboard.html.
 
-Usage: dashboard.py findings.json [dashboard.html] [--sarif]
+Usage: dashboard.py findings.json [dashboard.html] [--sarif] [--compliance nis2,iso27001,./mine.md]
 
 --sarif also writes findings.sarif (SARIF 2.1.0) next to findings.json, for GitHub code
-scanning, DefectDojo and other platforms. The file format is described in
+scanning, DefectDojo and other platforms.
+--compliance adds a view per framework: controls with findings, controls with mapped checks
+and no findings, and controls a code scan cannot cover. A name loads
+references/compliance-<name>.md; a path loads your own framework: a .md file in the same table
+format, or a .json file {"title": ..., "controls": [{"control", "title", "section", "checkpoints", "coverage"}]}. The file format is described in
 references/finding-verification.md and references/findings.schema.json.
 Finding text comes from the audited code, so it is untrusted: it is embedded
 as escaped JSON and rendered with textContent only, never as HTML.
@@ -46,6 +50,10 @@ def validate(data) -> list[str]:
             errs.append(f"{fid}: cwe must look like CWE-79")
         if "cvss" in f and not str(f["cvss"]).startswith("CVSS:4.0/"):
             errs.append(f"{fid}: cvss must be a CVSS:4.0/ vector")
+        ctl = f.get("controls")
+        if ctl is not None and not (isinstance(ctl, dict) and all(
+                isinstance(v, list) and all(isinstance(x, str) for x in v) for v in ctl.values())):
+            errs.append(f"{fid}: controls must map a framework name to a list of control ids")
         if fid in verdicts:
             errs.append(f"{fid}: duplicate id")
         verdicts[fid] = f.get("verdict")
@@ -81,6 +89,94 @@ def render(data) -> str:
     return PAGE.replace("__DATA__", blob)
 
 
+REFERENCES = Path(__file__).resolve().parent.parent / "references"
+CHECK_ID = re.compile(r"\b(?:SA|LIVE)-[A-Z0-9]+(?:-[A-Z0-9]+)*\b")
+CHECK_RANGE = re.compile(r"\b(SA-(?:[A-Z0-9]+-)*?)(\d+)\s+(?:to|through)\s+(?:SA-(?:[A-Z0-9]+-)*?)?(\d+)\b")
+COVERAGE = re.compile(r"\*\*(Full|Partial|Supporting|Good|Excellent|Low|None|N/A|Procedural)\*\*", re.I)
+NOT_COVERED = {"n/a", "none", "procedural"}
+
+
+def framework_file(spec: str) -> Path:
+    """A bare name is a built-in framework; anything that looks like a path is the user's own file."""
+    if spec.endswith((".md", ".json")) or "/" in spec or "\\" in spec:
+        return Path(spec)
+    if not re.fullmatch(r"[a-z0-9][a-z0-9-]*", spec):
+        raise ValueError(f"unknown framework name: {spec}")
+    return REFERENCES / f"compliance-{spec}.md"
+
+
+def parse_framework(text: str) -> list[dict]:
+    """Every markdown table row is a control: first cell the control, second the title when the
+    row has 4+ cells, checkpoint IDs anywhere in the row (ranges like SA-04 to SA-06 expand),
+    coverage as **Full|Partial|Supporting|N/A|...**. Header and separator rows are skipped."""
+    lines, rows, section = text.splitlines(), [], ""
+    sep = lambda ln: "-" in ln and re.fullmatch(r"[|\s:-]+", ln.strip()) is not None
+    for i, line in enumerate(lines):
+        if line.startswith("#"):
+            section = line.lstrip("#").strip()
+            continue
+        nxt = lines[i + 1] if i + 1 < len(lines) else ""
+        if not line.startswith("|") or sep(line) or sep(nxt):
+            continue
+        cells = [c.replace("**", "").strip() for c in line.strip().strip("|").split("|")]
+        ids = set(CHECK_ID.findall(line))
+        for prefix, a, b in CHECK_RANGE.findall(line):
+            ids |= {f"{prefix}{n:0{len(a)}d}" for n in range(int(a), int(b) + 1)}
+        cov = COVERAGE.search(line)
+        coverage = cov.group(1) if cov else ""
+        rows.append({
+            "section": section, "control": cells[0], "title": cells[1] if len(cells) > 3 else "",
+            "coverage": coverage, "checkpoints": sorted(ids),
+            "status": "not_covered" if not ids or coverage.lower() in NOT_COVERED else "evidence",
+        })
+    return rows
+
+
+def parse_json_framework(fw) -> tuple[str, list[dict]]:
+    """{"title": ..., "controls": [{"control", "title"?, "section"?, "checkpoints": [...], "coverage"?}]}"""
+    if not isinstance(fw, dict) or not isinstance(fw.get("controls"), list):
+        raise ValueError('a JSON framework needs {"controls": [...]}')
+    rows = []
+    for c in fw["controls"]:
+        ids = c.get("checkpoints", []) if isinstance(c, dict) else None
+        if not isinstance(c, dict) or not isinstance(c.get("control"), str) or not isinstance(ids, list)                 or not all(isinstance(x, str) for x in ids):
+            raise ValueError(f"control needs a string control and a list of checkpoint ids: {c}")
+        coverage = str(c.get("coverage", ""))
+        rows.append({
+            "section": str(c.get("section", "")), "control": c["control"], "title": str(c.get("title", "")),
+            "coverage": coverage, "checkpoints": sorted(set(ids)),
+            "status": "not_covered" if not ids or coverage.lower() in NOT_COVERED else "evidence",
+        })
+    return str(fw.get("title", "")), rows
+
+
+def checkpoint_of(f: dict) -> str:
+    return f.get("checkpoint") or re.sub(r"-\d+$", "", f["id"])
+
+
+def compliance(data: dict, specs: list[str]) -> list[dict]:
+    """Match each framework's controls to the findings: by checkpoint from the mapping table, or
+    by a control the record names itself in `controls` (marked suggested)."""
+    live = [f for f in data["findings"] if f["verdict"] != "refuted"]
+    out = []
+    for spec in specs:
+        path = framework_file(spec)
+        text = path.read_text(encoding="utf-8")
+        name = path.stem.removeprefix("compliance-")
+        if path.suffix == ".json":
+            title, rows = parse_json_framework(json.loads(text))
+            title = title or name
+        else:
+            title = next((ln.lstrip("#").strip() for ln in text.splitlines() if ln.startswith("# ")), name)
+            rows = parse_framework(text)
+        for r in rows:
+            r["findings"] = [f["id"] for f in live if checkpoint_of(f) in r["checkpoints"]]
+            r["suggested"] = [f["id"] for f in live if f["id"] not in r["findings"]
+                              and r["control"] in f.get("controls", {}).get(name, [])]
+        out.append({"name": name, "title": title, "controls": rows})
+    return out
+
+
 LEVEL = {"critical": "error", "high": "error", "medium": "warning", "low": "note"}
 # GitHub code scanning reads rule.properties["security-severity"] as a CVSS-like score
 SCORE = {"critical": 9.5, "high": 8.0, "medium": 5.5, "low": 2.0}
@@ -111,13 +207,16 @@ def to_sarif(data) -> dict:
                 region["endLine"] = int(m.group(3))
             loc["physicalLocation"]["region"] = region
         why = f.get("impact") or f.get("open_fact") or f.get("defeated_by") or f["class"]
+        tags = sorted({f"compliance/{fw['name']}/{r['control']}" for fw in data.get("compliance", [])
+                       for r in fw["controls"] if f["id"] in r["findings"] + r["suggested"]})
         results.append({
             "ruleId": rid,
             "level": LEVEL[sev] if sev else ("warning" if f["verdict"] == "unproven" else "note"),
             "message": {"text": f"{f['class']} ({f['verdict']}): {why}"},
             "locations": [loc],
             "partialFingerprints": {"killchainFindingId": f["id"]},
-            "properties": {k: f[k] for k in ("verdict", "severity", "cwe", "cvss", "trace", "fix") if k in f},
+            "properties": {**{k: f[k] for k in ("verdict", "severity", "cwe", "cvss", "trace", "fix") if k in f},
+                           **({"tags": tags} if tags else {})},
         })
     return {
         "$schema": "https://json.schemastore.org/sarif-2.1.0.json",
@@ -134,6 +233,14 @@ def to_sarif(data) -> dict:
 def main(argv: list[str]) -> int:
     sarif = "--sarif" in argv
     argv = [a for a in argv if a != "--sarif"]
+    specs = []
+    if "--compliance" in argv:
+        i = argv.index("--compliance")
+        if i + 1 >= len(argv):
+            print("--compliance needs a comma-separated list of frameworks", file=sys.stderr)
+            return 2
+        specs = [x for x in argv[i + 1].split(",") if x]
+        argv = argv[:i] + argv[i + 2:]
     if len(argv) not in (2, 3):
         print(__doc__.strip(), file=sys.stderr)
         return 2
@@ -147,6 +254,12 @@ def main(argv: list[str]) -> int:
     errs = validate(data)
     if errs:
         print("\n".join(errs), file=sys.stderr)
+        return 1
+    try:
+        if specs:
+            data["compliance"] = compliance(data, specs)
+    except (OSError, ValueError) as e:
+        print(f"--compliance: {e}", file=sys.stderr)
         return 1
     out.write_text(render(data), encoding="utf-8")
     print(out)
@@ -268,6 +381,24 @@ if (C.length) {
   }
 }
 
+for (const fw of list(D.compliance)) {
+  const hit = fw.controls.filter(c => c.findings.length || c.suggested.length);
+  const quiet = fw.controls.filter(c => !hit.includes(c) && c.status === 'evidence');
+  const out = fw.controls.filter(c => !hit.includes(c) && c.status === 'not_covered');
+  const row = c => h('li', null,
+    h('code', null, c.control), ' ', c.title || c.section, ' ', c.coverage && badge(c.coverage, 'mute'),
+    c.findings.map(id => h('a', {href: '#f-' + id, onclick: () => show(id)}, ' ', badge(id, byId[id].severity || byId[id].verdict))),
+    c.suggested.map(id => h('a', {href: '#f-' + id, onclick: () => show(id)}, ' ', badge(id + ' (suggested)', 'potential'))));
+  const group = (label, items, open) => items.length && h('details', open ? {open: ''} : null,
+    h('summary', null, h('strong', null, label + ' (' + items.length + ')')),
+    h('ul', {class: 'body'}, items.map(row)));
+  app.append(h('h2', null, 'Compliance: ' + fw.title),
+    h('p', {class: 'mute'}, 'Evidence from code scanning for an assessment, not a certification. Controls come from ' + fw.name + '.'),
+    group('Controls with findings', hit, true),
+    group('Mapped checks, no findings in this audit', quiet, false),
+    group('Not covered by code scanning', out, false));
+}
+
 app.append(h('h2', null, 'Findings'));
 let verdict = '', query = '';
 const rows = [];
@@ -298,7 +429,8 @@ for (const f of [...F].sort((a, b) => rank(a) - rank(b))) {
       field('Open fact', f.open_fact),
       field('CWE', f.cwe),
       field('CVSS', f.cvss && h('code', null, f.cvss)),
-      field('Checkpoint', f.checkpoint)));
+      field('Checkpoint', f.checkpoint),
+      f.controls && field('Controls (suggested)', Object.entries(f.controls).map(([k, v]) => k + ': ' + v.join(', ')).join('; '))));
   rows.push({el, f, text: JSON.stringify(f).toLowerCase()});
   app.append(el);
 }

@@ -105,6 +105,7 @@ Or use a mode:
 /killchain skill <name>           # vet an installed agent skill: CLEAN, REVIEW or DANGEROUS
 /killchain skill owner/repo [name] # vet one before installing: also a GitHub URL, a .../tree/<ref>/<folder> URL or any git URL
 /killchain mcp <name|repo>        # the same for an MCP server: tool poisoning, rug pulls, exfiltration
+/killchain compliance nis2,iso27001 # the audit as evidence per control; also your own framework as .md or .json
 /killchain isitdeadyet            # dependency health through the isitdeadyet.dev MCP server
 ```
 
@@ -126,6 +127,7 @@ Every audit writes `findings.json`; the dashboard is only a view of it. Three wa
 
 1. **The file.** `findings.json` follows [findings.schema.json](skills/killchain/references/findings.schema.json) (JSON Schema 2020-12): findings with verdict, severity, CWE, CVSS, trace and fix, plus attack chains.
 2. **SARIF.** `dashboard.py findings.json --sarif` also writes `findings.sarif` (SARIF 2.1.0) for GitHub code scanning, DefectDojo, Azure DevOps and other SARIF importers. Refuted records are left out; chains go in the run's `properties`.
+   `--compliance nis2,./ours.json` adds a view per framework and `compliance/<framework>/<control>` tags to each SARIF result; a custom framework is a `.md` table or `.json` file ([format](skills/killchain/references/finding-verification.md#compliance-view)).
 3. **HTTP.** The MCP server also speaks MCP over HTTP, so a platform can start scans:
 
    ```sh

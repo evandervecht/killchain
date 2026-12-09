@@ -20,6 +20,11 @@
       "properties": {
         "id": { "type": "string", "minLength": 1, "description": "Unique in the file, e.g. SA-PY-03-001" },
         "checkpoint": { "type": "string", "description": "Checkpoint that raised it, e.g. SA-PY-03" },
+        "controls": {
+          "type": "object",
+          "description": "Compliance controls the model maps this finding to, by framework name, e.g. {\"nis2\": [\"(e)\"]}. Shown as suggested.",
+          "additionalProperties": { "type": "array", "items": { "type": "string" } }
+        },
         "class": { "type": "string", "minLength": 1, "description": "Bug class" },
         "cwe": { "type": "string", "pattern": "^CWE-[0-9]+$" },
         "verdict": { "enum": ["confirmed", "unproven", "hardening", "refuted"] },
