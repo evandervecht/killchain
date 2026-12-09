@@ -1017,6 +1017,71 @@ final class AwsEnvelopeEncryption
 
 ---
 
+## Post-Quantum Cryptography
+
+This section applies to every language. A large enough quantum computer breaks RSA, DH, ECDH,
+ECDSA and Ed25519 (Shor's algorithm). Symmetric ciphers and hashes are not broken: AES-256 and
+SHA-256 or stronger stay fine. Session keys recorded today can be decrypted later
+("harvest now, decrypt later"), so key exchange is the urgent part. Signatures matter once a forged
+signature would still be trusted: firmware, code signing and long-lived roots.
+
+### Standards
+
+| Use | Standard | Algorithm | Replaces |
+|-----|----------|-----------|----------|
+| Key establishment | FIPS 203 | ML-KEM-512/768/1024 (was Kyber) | RSA key transport, (EC)DH |
+| Signatures | FIPS 204 | ML-DSA-44/65/87 (was Dilithium) | RSA, ECDSA, Ed25519 |
+| Signatures, hash-based | FIPS 205 | SLH-DSA (was SPHINCS+) | the same, when a conservative choice is wanted |
+
+NIST IR 8547 (final, October 2026) deprecates quantum-vulnerable public-key algorithms after 2030
+and disallows them after 2035. Hybrids that pair one of them with ML-KEM or ML-DSA are the
+transition path. Round 3 Kyber and Dilithium differ from the final standards and do not interoperate
+with them: liboqs and the browsers dropped them, and the `X25519Kyber768Draft00` TLS group is obsolete.
+
+### Hybrid TLS is on by default; do not turn it off
+
+| Stack | Default | What disables it |
+|-------|---------|------------------|
+| Go 1.24+ `crypto/tls` | `X25519MLKEM768` first in the default curve list | an explicit `CurvePreferences` without `tls.X25519MLKEM768`, or `GODEBUG=tlsmlkem=0` |
+| OpenSSL 3.5+ | keyshares `X25519MLKEM768` and `X25519` | `-groups`/`Groups`/`ssl_ecdh_curve` lists without an `MLKEM` group |
+| JDK 24+ | ML-KEM (JEP 496) and ML-DSA (JEP 497) in the JCA | n/a: classes exist, TLS hybrid needs a provider |
+
+```go
+// VULNERABLE: an explicit list replaces the default and drops the hybrid group (SA-GO-13)
+cfg := &tls.Config{CurvePreferences: []tls.CurveID{tls.X25519, tls.CurveP256}}
+
+// SECURE: keep the default (leave CurvePreferences unset), or list the hybrid first
+cfg := &tls.Config{CurvePreferences: []tls.CurveID{tls.X25519MLKEM768, tls.X25519}}
+```
+
+### Draft algorithms in code
+
+```python
+# VULNERABLE: Round 3 Kyber, not FIPS 203 (SA-PY-20)
+oqs.KeyEncapsulation("Kyber768")
+# SECURE
+oqs.KeyEncapsulation("ML-KEM-768")
+```
+
+```java
+// VULNERABLE: BouncyCastle pre-standard classes (SA-JAVA-13)
+KeyPairGenerator.getInstance("Kyber", "BCPQC");
+// SECURE: JDK 24+ (or BouncyCastle's ML-KEM classes)
+KeyPairGenerator.getInstance("ML-KEM");
+```
+
+### Audit and severity
+
+1. Inventory where public-key crypto protects data: TLS endpoints and their configs, VPN/SSH,
+   JWT and token signing, code and artifact signing, stored key wrapping (KMS, envelope encryption).
+2. For each, ask how long the secret or signature must hold. Past 2030 and classical-only: report.
+3. Check crypto agility: the algorithm sits in config or one wrapper, not hard-coded across call sites.
+4. Severity: missing PQC is `hardening` (nobody can exploit it today). Turning off a default hybrid
+   for long-lived secrets is `hardening` with a note; draft Kyber/Dilithium is a correctness and
+   interoperability bug. Never score PQC gaps as critical or high.
+
+---
+
 ## Detection Patterns
 
 ### Static Analysis Patterns for Cryptographic Weaknesses

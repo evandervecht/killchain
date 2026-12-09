@@ -199,6 +199,18 @@ else
     echo "OK: No path traversal patterns detected"
 fi
 
+# === SA-JAVA-13: pre-standard post-quantum algorithms ===
+echo ""
+echo "=== Checking for pre-standard post-quantum algorithms ==="
+PQC_HITS=$(scan_java '\b(Kyber|Dilithium|SPHINCSPlus)(ParameterSpec|Parameters|KeyPairGenerator)\b|getInstance\(\s*"(Kyber|Dilithium|SPHINCSPlus)"' 10)
+if [[ -n "$PQC_HITS" ]]; then
+    echo "WARNING: Pre-standard Kyber/Dilithium/SPHINCSPlus found (SA-JAVA-13) -- use ML-KEM, ML-DSA, SLH-DSA:"
+    echo "$PQC_HITS" | head -5
+    WARNINGS=$((WARNINGS + 1))
+else
+    echo "OK: No pre-standard post-quantum algorithms detected"
+fi
+
 # === Summary ===
 echo ""
 echo "--- Java Security Scan Summary ---"

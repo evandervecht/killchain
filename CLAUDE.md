@@ -2,7 +2,7 @@
 
 ## Project Overview
 
-Security vulnerability detection skill for AI agents and IDEs. 565 checkpoints across 15 languages, 26 frameworks, 3 cloud providers, 4 CMS platforms, 2 mobile SDKs, plus GraphQL API, Kubernetes manifest and GitHub Actions workflow scanning, with compliance mapping to 7 frameworks.
+Security vulnerability detection skill for AI agents and IDEs. 568 checkpoints across 15 languages, 26 frameworks, 3 cloud providers, 4 CMS platforms, 2 mobile SDKs, plus GraphQL API, Kubernetes manifest and GitHub Actions workflow scanning, with compliance mapping to 7 frameworks.
 
 ## Key Commands
 
@@ -27,8 +27,8 @@ cd packages/lsp-server && npm run build
 
 - `skills/killchain/` — Skill entry point, checkpoints, references (what `npx skills add` installs)
 - `skills/killchain/references/` — 85 security reference files
-- `skills/killchain/checkpoints.yaml` — 565 checkpoints (525 mechanical + 40 LLM)
-- `evals/` — 552 eval fixture tests (vulnerable + safe pairs)
+- `skills/killchain/checkpoints.yaml` — 568 checkpoints (528 mechanical + 40 LLM)
+- `evals/` — 558 eval fixture tests (vulnerable + safe pairs)
 - `scripts/scanners/` — 32 per-language/framework scanner modules
 - `scripts/sandbox/` — Docker sandbox Dockerfiles and strace analyzer
 - `packages/core/` — TypeScript detection engine
@@ -64,7 +64,7 @@ See `docs/CONTRIBUTING-REFERENCES.md` for the full guide. Summary:
 Tests run on push/PR to main:
 - `test_risky_patterns.py` — hook pattern tests
 - `validate_checkpoints.py` — checkpoint YAML + namespace validation
-- `test_eval_fixtures.py` — regex fixture tests (552 tests)
+- `test_eval_fixtures.py` — regex fixture tests (558 tests)
 - `test_skill_scan.py` — agent skill scan pattern tests
 - `test_dashboard.py` — findings dashboard generator tests
 - `test_self_audit_fixes.py` — regression tests for the shell, sandbox and Python fixes from the self-audit

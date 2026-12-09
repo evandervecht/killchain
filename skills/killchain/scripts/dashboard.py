@@ -5,9 +5,11 @@
 # ///
 """Turn an audit's findings.json into one self-contained dashboard.html.
 
-Usage: dashboard.py findings.json [dashboard.html]
+Usage: dashboard.py findings.json [dashboard.html] [--sarif]
 
-The file format is described in references/finding-verification.md.
+--sarif also writes findings.sarif (SARIF 2.1.0) next to findings.json, for GitHub code
+scanning, DefectDojo and other platforms. The file format is described in
+references/finding-verification.md and references/findings.schema.json.
 Finding text comes from the audited code, so it is untrusted: it is embedded
 as escaped JSON and rendered with textContent only, never as HTML.
 """
@@ -71,7 +73,55 @@ def render(data) -> str:
     return PAGE.replace("__DATA__", blob)
 
 
+LEVEL = {"critical": "error", "high": "error", "medium": "warning", "low": "note"}
+# GitHub code scanning reads rule.properties["security-severity"] as a CVSS-like score
+SCORE = {"critical": 9.5, "high": 8.0, "medium": 5.5, "low": 2.0}
+
+
+def to_sarif(data) -> dict:
+    """Refuted records are left out: they are not findings."""
+    rules, results = {}, []
+    for f in data["findings"]:
+        if f["verdict"] == "refuted":
+            continue
+        rid = f.get("checkpoint") or f["id"]
+        rule = rules.setdefault(rid, {"id": rid, "name": f["class"], "shortDescription": {"text": f["class"]},
+                                      "properties": {"tags": ["security"]}})
+        if f.get("cwe") and f["cwe"] not in rule["properties"]["tags"]:
+            rule["properties"]["tags"].append(f["cwe"])
+        sev = f.get("severity") if f["verdict"] == "confirmed" else None
+        if sev:
+            rule["properties"]["security-severity"] = str(max(SCORE[sev], float(rule["properties"].get("security-severity", 0))))
+        path, _, line = f["location"].rpartition(":")
+        if not line.isdigit():
+            path, line = f["location"], ""
+        loc = {"physicalLocation": {"artifactLocation": {"uri": path.replace("\\", "/")}}}
+        if line:
+            loc["physicalLocation"]["region"] = {"startLine": int(line)}
+        why = f.get("impact") or f.get("open_fact") or f.get("defeated_by") or f["class"]
+        results.append({
+            "ruleId": rid,
+            "level": LEVEL[sev] if sev else ("warning" if f["verdict"] == "unproven" else "note"),
+            "message": {"text": f"{f['class']} ({f['verdict']}): {why}"},
+            "locations": [loc],
+            "partialFingerprints": {"killchainFindingId": f["id"]},
+            "properties": {k: f[k] for k in ("verdict", "severity", "cwe", "cvss", "trace", "fix") if k in f},
+        })
+    return {
+        "$schema": "https://json.schemastore.org/sarif-2.1.0.json",
+        "version": "2.1.0",
+        "runs": [{
+            "tool": {"driver": {"name": "killchain", "informationUri": "https://github.com/evandervecht/killchain",
+                                "rules": list(rules.values())}},
+            "results": results,
+            "properties": {k: data[k] for k in ("target", "date", "commit", "chains") if k in data},
+        }],
+    }
+
+
 def main(argv: list[str]) -> int:
+    sarif = "--sarif" in argv
+    argv = [a for a in argv if a != "--sarif"]
     if len(argv) not in (2, 3):
         print(__doc__.strip(), file=sys.stderr)
         return 2
@@ -88,6 +138,10 @@ def main(argv: list[str]) -> int:
         return 1
     out.write_text(render(data), encoding="utf-8")
     print(out)
+    if sarif:
+        sarif_out = src.with_suffix(".sarif")
+        sarif_out.write_text(json.dumps(to_sarif(data), indent=2), encoding="utf-8")
+        print(sarif_out)
     return 0
 
 

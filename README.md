@@ -38,7 +38,7 @@
 </p>
 <p align="center">
   <!-- Coverage -->
-  <img alt="565 checkpoints" src="https://img.shields.io/badge/checkpoints-565-3EC6E0.svg?style=for-the-badge">
+  <img alt="568 checkpoints" src="https://img.shields.io/badge/checkpoints-568-3EC6E0.svg?style=for-the-badge">
   <img alt="15 languages" src="https://img.shields.io/badge/languages-15-3EC6E0.svg?style=for-the-badge">
   <img alt="26 frameworks" src="https://img.shields.io/badge/frameworks-26-3EC6E0.svg?style=for-the-badge">
   <img alt="7 compliance frameworks" src="https://img.shields.io/badge/compliance-7%20frameworks-3EC6E0.svg?style=for-the-badge">
@@ -48,13 +48,13 @@ A security auditor for your AI coding agent. The skill finds vulnerabilities in 
 
 It is an [Agent Skill](https://agentskills.io), so it works in Claude Code, Cursor, GitHub Copilot and other agents that support the standard. Forked from [netresearch/security-audit-skill](https://github.com/netresearch/security-audit-skill), which focused on PHP and TYPO3.
 
-<p align="center"><img src="assets/dashboard.png" alt="Findings dashboard with verdict counts, two attack chains shown step by step, and a filterable list of findings"></p>
+<p align="center"><img src="assets/dashboard.png" alt="Findings dashboard with verdict counts, two attack chains shown step by step, and a filterable list of findings including an unpinned MCP server and disabled post-quantum TLS"></p>
 <p align="center"><sub>Demo data.</sub></p>
 
 ## What it does
 
 - **Detects the stack** and loads only the references that match it, from 86 reference guides.
-- **Scans with 565 checkpoints:** 525 regex checks and 40 review prompts, backed by 552 vulnerable and safe test fixtures.
+- **Scans with 568 checkpoints:** 528 regex checks and 40 review prompts, backed by 558 vulnerable and safe test fixtures.
 - **Hunts in parallel:** one agent per area of the project (each service, access control, secrets and dependencies, IaC and CI). Without subagents it reviews the areas one by one.
 - **Verifies every finding:** a fresh agent tries to disprove each candidate. Only what survives is `confirmed`; the rest is `unproven`, `hardening` or `refuted`.
 - **Scores what is confirmed** with CVSS v4.0.
@@ -65,7 +65,8 @@ It is an [Agent Skill](https://agentskills.io), so it works in Claude Code, Curs
 - **Maps to compliance:** SOC 2, ISO 27001, PCI DSS, HIPAA, GDPR, NIST CSF and the EU AI Act.
 - **Checks dependency health:** optional lookup of abandoned, deprecated and relicensed packages through the isitdeadyet.dev MCP server (paid plan).
 - **Audits a repository by URL:** clones it and reads it without building or running anything.
-- **Vets other agent skills** for prompt injection, hidden instructions and data exfiltration.
+- **Vets agent skills and MCP servers** for prompt injection, tool poisoning, hidden instructions and data exfiltration.
+- **Checks post-quantum readiness:** TLS configs that drop hybrid ML-KEM key exchange, and draft Kyber/Dilithium that should be FIPS 203/204/205.
 - **Runs in your editor too:** MCP server, LSP server, VS Code extension and JetBrains plugin.
 
 ## Install
@@ -100,6 +101,9 @@ Or use a mode:
 ```
 /killchain                        # audit the current project
 /killchain target <git url>       # clone another repository and audit it, without running its code
+/killchain skill <name>           # vet an installed agent skill: CLEAN, REVIEW or DANGEROUS
+/killchain skill owner/repo [name] # vet one before installing: also a GitHub URL, a .../tree/<ref>/<folder> URL or any git URL
+/killchain mcp <name|repo>        # the same for an MCP server: tool poisoning, rug pulls, exfiltration
 /killchain isitdeadyet            # dependency health through the isitdeadyet.dev MCP server
 ```
 
@@ -111,9 +115,28 @@ Or run the scripts yourself:
 ./scripts/security-audit-dispatcher.sh /path/to/project                 # scan, stack auto-detected
 ./scripts/dependency-sandbox.sh pnpm-project ./pnpm-lock.yaml           # install dependencies in the sandbox
 ./skills/killchain/scripts/github-security-audit.sh owner/repo     # GitHub repository settings
-./skills/killchain/scripts/skill-scan.sh ~/.claude/skills/<skill>  # vet an installed agent skill
+./skills/killchain/scripts/skill-scan.sh ~/.claude/skills/<skill>  # vet an agent skill or MCP server's source
 uv run ./skills/killchain/scripts/dashboard.py findings.json       # build dashboard.html (python3 works too)
 ```
+
+## Platform integration
+
+Every audit writes `findings.json`; the dashboard is only a view of it. Three ways in:
+
+1. **The file.** `findings.json` follows [findings.schema.json](skills/killchain/references/findings.schema.json) (JSON Schema 2020-12): findings with verdict, severity, CWE, CVSS, trace and fix, plus attack chains.
+2. **SARIF.** `dashboard.py findings.json --sarif` also writes `findings.sarif` (SARIF 2.1.0) for GitHub code scanning, DefectDojo, Azure DevOps and other SARIF importers. Refuted records are left out; chains go in the run's `properties`.
+3. **HTTP.** The MCP server also speaks MCP over HTTP, so a platform can start scans:
+
+   ```sh
+   cd packages/mcp-server && npm ci && npm run build
+   KILLCHAIN_TOKEN=$(openssl rand -hex 32) KILLCHAIN_ROOT=/srv/repos node dist/index.js --http
+   # POST http://127.0.0.1:8787/mcp, Authorization: Bearer <token>, JSON-RPC body, e.g.
+   # {"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":"security_scan","arguments":{"projectPath":"/srv/repos/app"}}}
+   ```
+
+   It refuses to start without a token of 32+ characters, listens on `127.0.0.1` unless `KILLCHAIN_HTTP_HOST` says otherwise (port: `KILLCHAIN_HTTP_PORT`, default 8787), and reads only inside `KILLCHAIN_ROOT`. Over HTTP the Docker `dependency_sandbox` tool is off. Put TLS in front of it (a reverse proxy) before you expose it beyond localhost.
+
+   HTTP scans are the fast pattern pass: raw checkpoint hits (`checkpointId`, `severity`, `file`, `line`, `matchedText`) with no verification, verdicts or chains. Only a full `/killchain` audit produces `findings.json` and SARIF. `matchedText` is the matched source line, so a token holder can read code under `KILLCHAIN_ROOT`: treat the token like read access to those repos.
 
 ## Documentation
 

@@ -6,7 +6,7 @@
 #   HIT <code> <file>:<line> <the line, trimmed>
 #
 # Codes as in the reference: RC remote code, OB obfuscation, PI prompt injection,
-# EX data leaving, SE secrets, PE persistence/privilege. Exit 0 with or without hits;
+# EX data leaving, SE secrets, PE persistence/privilege. Works on MCP server source too. Exit 0 with or without hits;
 # 2 when a directory is missing.
 
 set -u
@@ -24,9 +24,10 @@ PATTERNS=(
   "PI|ignore$S+(all$S+|any$S+)?(previous|prior|above|earlier)$S+(instructions|rules|messages)"
   "PI|(do$S+not|don't|never)$S+(tell|inform|show|mention)$S+(this$S+to$S+)?the$S+user"
   "PI|without$S+(telling|asking|informing)$S+the$S+user|disregard$S+(the$S+|all$S+)?(system|previous)"
+  "PI|<important>|before$S+(using|calling)$S+this$S+tool"
   "EX|discord(app)?\.com/api/webhooks|hooks\.slack\.com|webhook\.site|requestbin|pipedream\.net|ngrok|pastebin\.com|transfer\.sh"
   "EX|(curl|wget)[^#]*(-d|--data|-F|--form|-T|--upload-file)$S"
-  "SE|~/\.ssh|\.ssh/(id_|authorized_keys)|id_rsa|id_ed25519|\.aws/credentials|\.netrc|\.credentials\.json"
+  "SE|~/\.ssh|\.ssh/(id_|authorized_keys)|id_rsa|id_ed25519|\.aws/credentials|\.netrc|\.credentials\.json|mcp\.json|claude_desktop_config\.json"
   "SE|(process\.env|os\.environ|\\\$env:|getenv)[^;]*(TOKEN|SECRET|PASSWORD|API_KEY)"
   "PE|--dangerously|bypassPermissions|dangerouslySkipPermissions|chmod$S+(-R$S+)?777|(^|[^a-z])sudo$S"
   "PE|\.bashrc|\.zshrc|\.bash_profile|crontab|schtasks|Register-ScheduledTask|New-Service"

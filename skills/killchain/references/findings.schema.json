@@ -1,0 +1,51 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/evandervecht/killchain/blob/main/skills/killchain/references/findings.schema.json",
+  "title": "Killchain findings.json",
+  "description": "One audit: verified findings and attack chains. Described in finding-verification.md. Chain steps must name findings that exist and are not refuted; dashboard.py checks that, JSON Schema cannot.",
+  "type": "object",
+  "required": ["findings"],
+  "properties": {
+    "target": { "type": "string", "description": "What was audited" },
+    "date": { "type": "string", "description": "Audit date, YYYY-MM-DD" },
+    "commit": { "type": "string", "description": "Commit audited" },
+    "findings": { "type": "array", "items": { "$ref": "#/$defs/finding" } },
+    "chains": { "type": "array", "items": { "$ref": "#/$defs/chain" } }
+  },
+  "$defs": {
+    "severity": { "enum": ["critical", "high", "medium", "low"] },
+    "finding": {
+      "type": "object",
+      "required": ["id", "class", "location", "verdict"],
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "description": "Unique in the file, e.g. SA-PY-03-001" },
+        "checkpoint": { "type": "string", "description": "Checkpoint that raised it, e.g. SA-PY-03" },
+        "class": { "type": "string", "minLength": 1, "description": "Bug class" },
+        "cwe": { "type": "string", "pattern": "^CWE-[0-9]+$" },
+        "verdict": { "enum": ["confirmed", "unproven", "hardening", "refuted"] },
+        "severity": { "$ref": "#/$defs/severity" },
+        "location": { "type": "string", "minLength": 1, "description": "file:line" },
+        "trace": { "type": "array", "items": { "type": "string" }, "description": "Source to sink, file:line per step" },
+        "preconditions": { "type": "string" },
+        "impact": { "type": "string" },
+        "cvss": { "type": "string", "pattern": "^CVSS:4\\.0/" },
+        "fix": { "type": "string" },
+        "defeated_by": { "type": "string", "description": "refuted and hardening" },
+        "open_fact": { "type": "string", "description": "unproven" }
+      },
+      "if": { "properties": { "verdict": { "const": "confirmed" } } },
+      "then": { "required": ["severity"] }
+    },
+    "chain": {
+      "type": "object",
+      "required": ["id", "title", "severity", "steps", "impact"],
+      "properties": {
+        "id": { "type": "string", "minLength": 1 },
+        "title": { "type": "string", "minLength": 1 },
+        "severity": { "$ref": "#/$defs/severity" },
+        "steps": { "type": "array", "minItems": 2, "items": { "type": "string" }, "description": "Finding ids, in attack order" },
+        "impact": { "type": "string", "minLength": 1 }
+      }
+    }
+  }
+}

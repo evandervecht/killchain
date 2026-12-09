@@ -275,6 +275,18 @@ else
     echo "OK: No render_template_string() with dynamic input detected"
 fi
 
+# === SA-PY-20: pre-standard post-quantum algorithms ===
+echo ""
+echo "=== Checking for pre-standard post-quantum algorithms (Kyber/Dilithium/SPHINCS+) ==="
+PQC_HITS=$(scan_py 'oqs\.(KeyEncapsulation|Signature)\(\s*["'\''](Kyber|Dilithium|SPHINCS)|pqcrypto\.(kem|sign)\.(kyber|dilithium|sphincs)' 10)
+if [[ -n "$PQC_HITS" ]]; then
+    echo "WARNING [SA-PY-20]: Round 3 Kyber/Dilithium/SPHINCS+ found -- use FIPS 203/204/205 ML-KEM, ML-DSA, SLH-DSA:"
+    echo "$PQC_HITS"
+    WARNINGS=$((WARNINGS + 1))
+else
+    echo "OK: No pre-standard post-quantum algorithms detected"
+fi
+
 # --- Updated detection blocks (replace existing patterns) ---
 # SA-PY-01: broaden pickle detection (cPickle/_pickle/Unpickler/read_pickle)
 #   scan_py '(cP|_p|\bp)ickle\.(loads|load)\(|\bpickle\.Unpickler\(|\.read_pickle\('
