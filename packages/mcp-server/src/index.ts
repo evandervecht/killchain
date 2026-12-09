@@ -329,6 +329,11 @@ async function main() {
     console.error("Set KILLCHAIN_TOKEN to a random secret of 32+ characters to serve over HTTP.");
     process.exit(2);
   }
+  // no silent fallback to the working directory: started from / or $HOME it would expose the host
+  if (!process.env.KILLCHAIN_ROOT) {
+    console.error("Set KILLCHAIN_ROOT to the directory remote callers may scan.");
+    process.exit(2);
+  }
   const host = process.env.KILLCHAIN_HTTP_HOST ?? "127.0.0.1";
   const port = Number(process.env.KILLCHAIN_HTTP_PORT ?? 8787);
   // hash both sides so timingSafeEqual gets equal lengths and leaks nothing about the token

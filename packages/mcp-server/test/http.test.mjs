@@ -17,8 +17,7 @@ const root = mkdtempSync(join(tmpdir(), "kc-http-root-"));
 const outside = mkdtempSync(join(tmpdir(), "kc-http-outside-"));
 writeFileSync(join(root, "v.php"), '<?php\n$x = unserialize($_GET["a"]);\n');
 
-const env = { ...process.env, KILLCHAIN_TOKEN: TOKEN, KILLCHAIN_HTTP_PORT: String(PORT) };
-delete env.KILLCHAIN_ROOT;
+const env = { ...process.env, KILLCHAIN_TOKEN: TOKEN, KILLCHAIN_HTTP_PORT: String(PORT), KILLCHAIN_ROOT: root };
 delete env.KILLCHAIN_HTTP_HOST;
 const server = spawn(process.execPath, [SERVER, "--http"], { cwd: root, env, stdio: ["ignore", "ignore", "pipe"] });
 after(() => server.kill());
@@ -44,6 +43,13 @@ async function rpc(method, params, token = TOKEN) {
 
 test("refuses to start without a long token", () => {
   const r = spawnSync(process.execPath, [SERVER, "--http"], { env: { ...env, KILLCHAIN_TOKEN: "short" }, timeout: 10_000 });
+  assert.equal(r.status, 2);
+});
+
+test("refuses to start without KILLCHAIN_ROOT", () => {
+  const noRoot = { ...env };
+  delete noRoot.KILLCHAIN_ROOT;
+  const r = spawnSync(process.execPath, [SERVER, "--http"], { env: noRoot, timeout: 10_000 });
   assert.equal(r.status, 2);
 });
 

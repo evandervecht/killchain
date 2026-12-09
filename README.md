@@ -130,11 +130,14 @@ Every audit writes `findings.json`; the dashboard is only a view of it. Three wa
    ```sh
    cd packages/mcp-server && npm ci && npm run build
    KILLCHAIN_TOKEN=$(openssl rand -hex 32) KILLCHAIN_ROOT=/srv/repos node dist/index.js --http
-   # POST http://127.0.0.1:8787/mcp, Authorization: Bearer <token>, JSON-RPC body, e.g.
-   # {"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":"security_scan","arguments":{"projectPath":"/srv/repos/app"}}}
+   curl -s http://127.0.0.1:8787/mcp \
+     -H "Authorization: Bearer $KILLCHAIN_TOKEN" \
+     -H "Content-Type: application/json" \
+     -H "Accept: application/json, text/event-stream" \
+     -d '{"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":"security_scan","arguments":{"projectPath":"/srv/repos/app"}}}'
    ```
 
-   It refuses to start without a token of 32+ characters, listens on `127.0.0.1` unless `KILLCHAIN_HTTP_HOST` says otherwise (port: `KILLCHAIN_HTTP_PORT`, default 8787), and reads only inside `KILLCHAIN_ROOT`. Over HTTP the Docker `dependency_sandbox` tool is off. Put TLS in front of it (a reverse proxy) before you expose it beyond localhost.
+   Both headers above are required (406 without `Accept`); only POST is served, GET and DELETE return 405. It refuses to start without a token of 32+ characters or without `KILLCHAIN_ROOT`, listens on `127.0.0.1` unless `KILLCHAIN_HTTP_HOST` says otherwise (port: `KILLCHAIN_HTTP_PORT`, default 8787), and reads only inside `KILLCHAIN_ROOT`. Over HTTP the Docker `dependency_sandbox` tool is off. Put TLS in front of it (a reverse proxy) before you expose it beyond localhost.
 
    HTTP scans are the fast pattern pass: raw checkpoint hits (`checkpointId`, `severity`, `file`, `line`, `matchedText`) with no verification, verdicts or chains. Only a full `/killchain` audit produces `findings.json` and SARIF. `matchedText` is the matched source line, so a token holder can read code under `KILLCHAIN_ROOT`: treat the token like read access to those repos.
 
