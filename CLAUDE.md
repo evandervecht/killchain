@@ -2,7 +2,7 @@
 
 ## Project Overview
 
-Security vulnerability detection skill for AI agents and IDEs. 568 checkpoints across 15 languages, 26 frameworks, 3 cloud providers, 4 CMS platforms, 2 mobile SDKs, plus GraphQL API, Kubernetes manifest and GitHub Actions workflow scanning, with compliance mapping to 7 frameworks.
+Security vulnerability detection skill for AI agents and IDEs. 569 checkpoints across 15 languages, 26 frameworks, 3 cloud providers, 4 CMS platforms, 2 mobile SDKs, plus GraphQL API, Kubernetes manifest and GitHub Actions workflow scanning, with compliance mapping to 7 frameworks.
 
 ## Key Commands
 
@@ -27,7 +27,7 @@ cd packages/lsp-server && npm run build
 
 - `skills/killchain/` — Skill entry point, checkpoints, references (what `npx skills add` installs)
 - `skills/killchain/references/` — 85 security reference files
-- `skills/killchain/checkpoints.yaml` — 568 checkpoints (528 mechanical + 40 LLM)
+- `skills/killchain/checkpoints.yaml` — 569 checkpoints (528 mechanical + 41 LLM)
 - `evals/` — 558 eval fixture tests (vulnerable + safe pairs)
 - `scripts/scanners/` — 32 per-language/framework scanner modules
 - `scripts/sandbox/` — Docker sandbox Dockerfiles and strace analyzer
