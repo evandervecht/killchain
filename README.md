@@ -48,12 +48,14 @@ A security auditor for your AI coding agent. The skill finds vulnerabilities in 
 
 It is an [Agent Skill](https://agentskills.io), so it works in Claude Code, Cursor, GitHub Copilot and other agents that support the standard. Forked from [netresearch/security-audit-skill](https://github.com/netresearch/security-audit-skill), which focused on PHP and TYPO3.
 
+The repository ships two skills: `killchain` for audits, and `killchain-vet`, a small one that vets an agent skill or MCP server before you install it. Install either or both.
+
 <p align="center"><img src="assets/dashboard.png" alt="Findings dashboard with verdict counts, two attack chains shown step by step, a NIS2 compliance view with the controls that have findings, and a filterable list of findings including an unpinned MCP server and disabled post-quantum TLS"></p>
 <p align="center"><sub>Demo data.</sub></p>
 
 ## What it does
 
-- **Detects the stack** and loads only the references that match it, from 99 reference guides.
+- **Detects the stack** and loads only the references that match it, from 98 reference guides.
 - **Scans with 592 checkpoints:** 547 regex checks and 45 review prompts, backed by 596 vulnerable and safe test fixtures.
 - **Hunts in parallel:** one agent per area of the project (each service, access control, secrets and dependencies, IaC and CI). Without subagents it reviews the areas one by one.
 - **Verifies every finding:** a fresh agent tries to disprove each candidate. Only what survives is `confirmed`; the rest is `unproven`, `hardening` or `refuted`.
