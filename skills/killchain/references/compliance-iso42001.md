@@ -52,7 +52,7 @@ ISO 42001 is a management-system standard. Most of it (policy, roles, impact ass
 | Control area | Related checkpoints and features | Coverage |
 |---|---|---|
 | A.10.2 Allocating responsibilities | N/A -- contractual | **N/A** |
-| A.10.3 Suppliers | Dependency scanning (SA-DEP-01, SA-DEP-02, SA-DEP-03, SA-SC-01), skill-scan.sh and agent-skill-scan.md (`/killchain skill`, `/killchain mcp` vetting of third-party skills and MCP servers), SA-AI-LLM-05, SA-AI-04, SA-GHA-03 (actions pinned to commit SHA), supply-chain-security.md, supply-chain-incident-response.md | **Partial** |
+| A.10.3 Suppliers | Dependency scanning (SA-DEP-01, SA-DEP-02, SA-DEP-03, SA-SC-01), the killchain-vet skill (`/killchain-vet skill`, `/killchain-vet mcp` vetting of third-party skills and MCP servers), SA-AI-LLM-05, SA-AI-04, SA-GHA-03 (actions pinned to commit SHA), supply-chain-security.md, supply-chain-incident-response.md | **Partial** |
 | A.10.4 Customers | N/A -- customer expectations; tenant-isolation.md and SA-AI-LLM-07 evidence isolation between customers | **Supporting** |
 
 ## A.2 to A.5 -- Policies, organisation, resources, impact assessment
@@ -77,7 +77,7 @@ ISO 42001 is a management-system standard. Most of it (policy, roles, impact ass
 ## Using this in an audit
 
 1. Scope the AI systems and their pipelines (training, RAG ingestion, agents, MCP servers).
-2. Run `/killchain` on the repository; add `/killchain skill` or `/killchain mcp` for each third-party skill or server in use.
+2. Run `/killchain` on the repository; add `/killchain-vet skill` or `/killchain-vet mcp` for each third-party skill or server in use.
 3. Record the results in `findings.json` (schema: findings.schema.json), score with CVSS v4.0 (cvss-scoring.md), export SARIF if the AIMS tooling takes it.
 4. Attach the checkpoint results to the A.6, A.7 and A.10 evidence rows above. Treat anything marked Partial as incomplete without documented procedures.
 
@@ -87,7 +87,7 @@ ISO 42001 is a management-system standard. Most of it (policy, roles, impact ass
 |---|---|
 | EU AI Act (Articles 9, 13, 14, 15) | compliance-eu-ai-act.md |
 | OWASP LLM Top 10 2025 and agent auditing | llm-security.md |
-| Vetting skills and MCP servers | agent-skill-scan.md |
+| Vetting skills and MCP servers | the killchain-vet skill |
 | ISO 27001 (security controls under the AIMS) | compliance-iso27001.md |
 | Resource exhaustion, tenant isolation | resource-exhaustion.md, tenant-isolation.md |
 

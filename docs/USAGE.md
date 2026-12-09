@@ -324,6 +324,8 @@ This is the unique capability: using the security audit skill to audit **other**
 
 Reference: `references/llm-security.md`
 
+To vet one skill or MCP server before you install it, and get a CLEAN, REVIEW or DANGEROUS verdict for a specific commit, use the separate `killchain-vet` skill: `/killchain-vet skill <owner/repo or name>` or `/killchain-vet mcp <target>`. Install it with `npx skills add https://github.com/evandervecht/killchain --skill killchain-vet`.
+
 ### What It Audits
 
 | File / Config | What It Checks |

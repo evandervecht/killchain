@@ -90,7 +90,7 @@ Other RA controls: N/A (RA-1, RA-2, RA-4, RA-7 through RA-10 are organizational 
 |---|---|---|---|
 | SA-3 | System Development Life Cycle | ci-security-pipeline.md, automated-scanning.md | **Supporting** |
 | SA-8 | Security and Privacy Engineering Principles | Design-level reviews: tenant-isolation.md, resource-exhaustion.md, protocols-and-rpc.md, memory-safety-and-ipc.md; SA-AI-LLM-03 (least privilege for agents) | **Supporting** |
-| SA-9 | External System Services | SA-AI-LLM-05 (AI supply chain), agent-skill-scan.md (vetting a skill or MCP server before trust); contractual parts are N/A | **Supporting** |
+| SA-9 | External System Services | SA-AI-LLM-05 (AI supply chain), the killchain-vet skill (vetting a skill or MCP server before trust); contractual parts are N/A | **Supporting** |
 | SA-10 | Developer Configuration Management | SA-GHA-01 through SA-GHA-08, SA-SC-01 (lock file present), SA-DEP-01 (Dependabot or Renovate configured) | **Supporting** |
 | SA-11 | Developer Testing and Evaluation | Static analysis (the checkpoint set), `evals/` fixture pairs (vulnerable and safe), SA-SAST-01 and SA-SAST-02 (SAST wired into CI), SA-DEP-02, SA-DEP-03, hunter/verifier model with refutation (finding-verification.md). No dynamic testing and no flaw-remediation tracking | **Partial** |
 | SA-15 | Development Process, Standards, and Tools | ci-security-pipeline.md, SA-SAST-01, SA-SAST-02, SA-DEP-01 through SA-DEP-03, SA-GHA-* (the CI definition is the development tooling) | **Partial** |
@@ -123,7 +123,7 @@ Other SC controls: N/A.
 | 800-53 ID | Title | Related Checkpoints | Coverage |
 |---|---|---|---|
 | SI-2 | Flaw Remediation | Dependency scanning (SA-DEP-02), SA-DEP-01 (automated update PRs), `dependency-sandbox.sh` (test a bump before adopting), findings.json with fix guidance and SARIF for tracking. Patch deployment and timelines are organizational | **Partial** |
-| SI-3 | Malicious Code Protection | agent-skill-scan.md and `scripts/skill-scan.sh` (vet an agent skill or MCP server), `dependency-sandbox.sh` (install and observe a package), SA-GHA-08 and SA-SH-02 (remote script piped to shell), SA-AI-03, SA-AI-04. Not a host anti-malware control | **Supporting** |
+| SI-3 | Malicious Code Protection | the killchain-vet skill (vet an agent skill or MCP server), `dependency-sandbox.sh` (install and observe a package), SA-GHA-08 and SA-SH-02 (remote script piped to shell), SA-AI-03, SA-AI-04. Not a host anti-malware control | **Supporting** |
 | SI-4 | System Monitoring | N/A — runtime monitoring is not performed | **N/A** |
 | SI-7 | Software, Firmware, and Information Integrity | SA-GHA-03, SA-GHA-08, SA-IAC-04, SA-KUBE-07, SA-AI-04, SA-SC-01 (pinning and lock files), SA-PY-01 and SA-LLM-21 (insecure deserialization), SA-SPRING-08, deserialization-prevention.md, supply-chain-security.md | **Partial** |
 | SI-10 | Information Input Validation | Injection: SA-PY-07, SA-PY-08, SA-GO-03 (SQL), SA-PY-04, SA-PY-05, SA-GO-04 (command), SA-JS-01, SA-JS-02, SA-PY-02 (code and DOM), SA-LLM-27, SA-LLM-36, SA-LLM-26 (SSRF), SA-GO-05 (path); input-validation.md, path-traversal-prevention.md, xxe-prevention.md, file-upload-security.md, protocols-and-rpc.md | **Full** |
@@ -141,7 +141,7 @@ Other SI controls (SI-1, SI-5, SI-6, SI-8, SI-12 and others): N/A.
 | SR-3 | Supply Chain Controls and Processes | supply-chain-security.md, SA-DEP-01 through SA-DEP-03, SA-SC-01, SA-SC-02 (wildcard versions), SA-GHA-03, SA-AI-04 | **Partial** |
 | SR-4 | Provenance | supply-chain-security.md (package integrity, lock files, signatures guidance); killchain does not generate an SBOM | **Supporting** |
 | SR-5 | Acquisition Strategies, Tools, and Methods | N/A — contractual and procurement | **N/A** |
-| SR-6 | Supplier Assessments and Reviews | agent-skill-scan.md, SA-AI-LLM-05 (vetting a skill, MCP server or AI dependency); supplier assessment in general is organizational | **Supporting** |
+| SR-6 | Supplier Assessments and Reviews | the killchain-vet skill, SA-AI-LLM-05 (vetting a skill, MCP server or AI dependency); supplier assessment in general is organizational | **Supporting** |
 | SR-11 | Component Authenticity | SA-GHA-03, SA-IAC-04, SA-KUBE-07, SA-AI-04 (pinned, verifiable components), supply-chain-security.md | **Supporting** |
 
 Other SR controls (SR-1, SR-2, SR-7 through SR-10, SR-12): N/A. SR-9 (tamper resistance) and SR-10 (inspection of systems or components) are hardware-oriented.

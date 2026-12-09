@@ -33,7 +33,7 @@ Article 21(1) requires appropriate and proportionate technical, operational and 
 | (a) | Policies on risk analysis and information system security | CVSS v4.0 scoring (cvss-scoring.md), CWE Top 25 and OWASP mapping (cwe-top25.md, owasp-top10.md), severity and attack-chain output in findings.json | **Supporting** -- findings feed a risk analysis; the policy itself is organisational |
 | (b) | Incident handling | supply-chain-incident-response.md (response runbook for a compromised dependency), SA-SEC-01 through SA-SEC-03 (leaked keys that trigger incidents), SA-48 (log forgery) | **Supporting** -- detection of causes, not a handling process |
 | (c) | Business continuity, backup management, disaster recovery, crisis management | resource-exhaustion.md and SA-LLM-29, SA-API-03, SA-AI-LLM-09 (availability under load), SA-AWS-10 (key rotation) | **Supporting** -- availability weaknesses only; backups and DR are **N/A** |
-| (d) | Supply chain security, including direct suppliers | SA-SC-01, SA-SC-02 (lockfile, wildcard versions), SA-DEP-01, SA-DEP-02 (update and vulnerability scanning in CI), SA-GHA-03 (unpinned third-party actions), SA-GHA-08 (pipe to shell in CI), SA-IAC-04, SA-KUBE-07 (unpinned images), SA-AI-04 (unpinned MCP servers), SA-AI-LLM-05; supply-chain-security.md, dependency sandbox (`scripts/dependency-sandbox.sh`), `/killchain skill` and `/killchain mcp` vetting (agent-skill-scan.md), `/killchain isitdeadyet` (abandoned or relicensed packages) | **Partial** -- strong on technical supplier risk (components, build pipeline); supplier contracts and 21(3) supplier assessments are organisational |
+| (d) | Supply chain security, including direct suppliers | SA-SC-01, SA-SC-02 (lockfile, wildcard versions), SA-DEP-01, SA-DEP-02 (update and vulnerability scanning in CI), SA-GHA-03 (unpinned third-party actions), SA-GHA-08 (pipe to shell in CI), SA-IAC-04, SA-KUBE-07 (unpinned images), SA-AI-04 (unpinned MCP servers), SA-AI-LLM-05; supply-chain-security.md, dependency sandbox (`scripts/dependency-sandbox.sh`), `/killchain-vet skill` and `/killchain-vet mcp` vetting, `/killchain isitdeadyet` (abandoned or relicensed packages) | **Partial** -- strong on technical supplier risk (components, build pipeline); supplier contracts and 21(3) supplier assessments are organisational |
 | (e) | Security in acquisition, development and maintenance, including vulnerability handling and disclosure | Whole checkpoint suite (injection, auth, deserialization, per-framework checks), SA-SAST-02 (semgrep in CI), SA-DEP-02, SA-DEP-03 (gitleaks), SA-01, SA-SP-01, SA-SP-02 (SECURITY.md and reporting instructions), SARIF export (`dashboard.py --sarif`), CVE data (cve-database.md, cve-patterns.md) | **Full** for secure-code evidence; **Partial** for vulnerability handling (the disclosure policy is only checked for existence) |
 | (f) | Policies and procedures to assess effectiveness of the measures | A repeatable scan with findings.json and the dashboard gives a dated baseline to compare against; ci-security-pipeline.md | **Supporting** -- evidence of one test type; effectiveness assessment is broader |
 | (g) | Basic cyber hygiene and cybersecurity training | SA-IAC-01 (non-root), SA-KUBE-04, patch and update checks (SA-DEP-01) | **Supporting** -- hygiene of the codebase and its pipeline; training is **N/A** |
@@ -43,7 +43,7 @@ Article 21(1) requires appropriate and proportionate technical, operational and 
 
 ### Article 21(3) -- Supplier-Specific Considerations
 
-Entities must weigh each direct supplier's vulnerabilities, the quality of their products, their cybersecurity practices and their secure development procedures. killchain supports the product-quality half: dependency vulnerability scanning, `/killchain skill`, `/killchain mcp` and `/killchain isitdeadyet` give per-component evidence. Supplier questionnaires and audits are **N/A**.
+Entities must weigh each direct supplier's vulnerabilities, the quality of their products, their cybersecurity practices and their secure development procedures. killchain supports the product-quality half: dependency vulnerability scanning, `/killchain-vet skill`, `/killchain-vet mcp` and `/killchain isitdeadyet` give per-component evidence. Supplier questionnaires and audits are **N/A**.
 
 ### Article 21(4) -- Corrective Measures
 
@@ -63,7 +63,7 @@ The Annex is numbered by Article 21(2) point. Sections where a code scanner adds
 | 6.5 | Security testing policy and documented test methodology | A killchain run with findings.json (location, severity and CVSS per finding, scan date and commit) | **Partial** -- evidence of tests, not the policy |
 | 6.6 | Security patch management: patches applied in reasonable time, from trusted sources, integrity-checked | SA-DEP-01, SA-DEP-02, SA-SC-01, SA-GHA-03, SA-GHA-08 | **Partial** |
 | 6.7, 6.8 | Network security and segmentation | SA-AWS-09, SA-IAC-08, SA-IAC-09, SA-KUBE-05, SA-GCP-03, protocols-and-rpc.md | **Partial** |
-| 6.9 | Protection against malicious and unauthorised software | `/killchain skill` and `/killchain mcp` vetting, SA-GHA-08, SA-AI-03 | **Supporting** |
+| 6.9 | Protection against malicious and unauthorised software | `/killchain-vet skill` and `/killchain-vet mcp` vetting, SA-GHA-08, SA-AI-03 | **Supporting** |
 | 6.10 | Vulnerability handling and disclosure: monitor sources, scan at planned intervals and record evidence, address critical ones without undue delay | CVE enrichment (cve-database.md), SA-DEP-02, scan output as recorded evidence, SA-SP-01 | **Partial** |
 | 3.2 | Monitoring and logging (authentication events, privileged access, log protection) | security-logging.md, SA-48, SA-AWS-11, SA-GCP-10, SA-GO-09 | **Partial** -- code and cloud log configuration only |
 | 9 | Cryptography policy | As 21(2)(h) | **Partial** |
@@ -109,7 +109,7 @@ Significant incidents (Art. 23(3): severe operational disruption or financial lo
 1. Establish scope first: is the entity in Annex I or II, and under which national law? Ask for the national measures; they, not the Directive, bind the entity.
 2. Run a full killchain scan with `findings.json` and keep the dashboard as dated evidence for 21(2)(e) and (f).
 3. Cite the Annex 2024/2690 section for entity types it covers; for others use it as the benchmark for "appropriate and proportionate".
-4. For 21(2)(d), also run `/killchain isitdeadyet` and vet third-party skills and MCP servers with `/killchain skill` and `/killchain mcp`.
+4. For 21(2)(d), also run `/killchain isitdeadyet` and vet third-party skills and MCP servers with `/killchain-vet skill` and `/killchain-vet mcp`.
 5. List the N/A rows as open items for the compliance owner rather than reporting them as passed.
 
 ---
