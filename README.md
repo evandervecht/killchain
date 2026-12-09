@@ -48,7 +48,7 @@ A security auditor for your AI coding agent. The skill finds vulnerabilities in 
 
 It is an [Agent Skill](https://agentskills.io), so it works in Claude Code, Cursor, GitHub Copilot and other agents that support the standard. Forked from [netresearch/security-audit-skill](https://github.com/netresearch/security-audit-skill), which focused on PHP and TYPO3.
 
-<p align="center"><img src="assets/dashboard.png" alt="Findings dashboard with verdict counts, two attack chains shown step by step, and a filterable list of findings including an unpinned MCP server and disabled post-quantum TLS"></p>
+<p align="center"><img src="assets/dashboard.png" alt="Findings dashboard with verdict counts, two attack chains shown step by step, a NIS2 compliance view with the controls that have findings, and a filterable list of findings including an unpinned MCP server and disabled post-quantum TLS"></p>
 <p align="center"><sub>Demo data.</sub></p>
 
 ## What it does
@@ -59,10 +59,10 @@ It is an [Agent Skill](https://agentskills.io), so it works in Claude Code, Curs
 - **Verifies every finding:** a fresh agent tries to disprove each candidate. Only what survives is `confirmed`; the rest is `unproven`, `hardening` or `refuted`.
 - **Scores what is confirmed** with CVSS v4.0.
 - **Links attack chains:** findings where one gives the attacker what the next one needs, such as a read bug plus a stored XSS becoming an account takeover.
-- **Builds a dashboard:** one HTML file with the verdict counts, the chains step by step and a filterable list of findings. It loads nothing from the network.
+- **Builds a dashboard:** one HTML file with the verdict counts, the chains step by step and a filterable list of findings. It loads nothing from the network. It also exports SARIF.
 - **Checks dependencies in a sandbox:** installs packages in a locked-down Docker container and watches what they do during install.
 - **Looks up known CVEs** for findings and dependencies through NVD and OSV.
-- **Maps to compliance:** SOC 2, ISO 27001, PCI DSS, HIPAA, GDPR, NIST CSF, NIST SP 800-53, CIS Controls, the EU AI Act, NIS2, DORA, the Cyber Resilience Act, ISO 42001, ISO 27701, BIO and NEN 7510.
+- **Maps to compliance:** SOC 2, ISO 27001, PCI DSS, HIPAA, GDPR, NIST CSF, NIST SP 800-53, CIS Controls, the EU AI Act, NIS2, DORA, the Cyber Resilience Act, ISO 42001, ISO 27701, BIO and NEN 7510. `/killchain compliance <framework>` shows the audit per control: controls with findings, controls whose checks found nothing, and controls code scanning cannot cover. You can load your own framework as a Markdown table or a JSON file. The result is evidence for an assessment, not a certification.
 - **Covers deep bug classes:** resource exhaustion, protocols and RPC (request smuggling, gRPC, brokers, webhooks), tenant isolation and data lifecycle, unsafe code and local IPC.
 - **Checks dependency health:** optional lookup of abandoned, deprecated and relicensed packages through the isitdeadyet.dev MCP server (paid plan).
 - **Audits a repository by URL:** clones it and reads it without building or running anything.

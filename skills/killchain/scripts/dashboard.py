@@ -314,6 +314,9 @@ summary{cursor:pointer;padding:10px 14px;display:flex;flex-wrap:wrap;gap:8px;ali
 dt{color:var(--mute);font-size:12px;text-transform:uppercase;letter-spacing:.04em;margin-top:12px}
 dd{margin:2px 0 0}
 ol{margin:0;padding-left:20px}
+ul.body{list-style:none;margin:0}
+ul.body li{display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding-top:10px}
+ul.body a{text-decoration:none}
 </style>
 </head>
 <body>
@@ -386,9 +389,9 @@ for (const fw of list(D.compliance)) {
   const quiet = fw.controls.filter(c => !hit.includes(c) && c.status === 'evidence');
   const out = fw.controls.filter(c => !hit.includes(c) && c.status === 'not_covered');
   const row = c => h('li', null,
-    h('code', null, c.control), ' ', c.title || c.section, ' ', c.coverage && badge(c.coverage, 'mute'),
-    c.findings.map(id => h('a', {href: '#f-' + id, onclick: () => show(id)}, ' ', badge(id, byId[id].severity || byId[id].verdict))),
-    c.suggested.map(id => h('a', {href: '#f-' + id, onclick: () => show(id)}, ' ', badge(id + ' (suggested)', 'potential'))));
+    h('code', null, c.control), c.title || c.section, c.coverage && badge(c.coverage, 'mute'),
+    c.findings.map(id => h('a', {href: '#f-' + id, onclick: () => show(id)}, badge(id, byId[id].severity || byId[id].verdict))),
+    c.suggested.map(id => h('a', {href: '#f-' + id, onclick: () => show(id)}, badge(id + ' (suggested)', 'potential'))));
   const group = (label, items, open) => items.length && h('details', open ? {open: ''} : null,
     h('summary', null, h('strong', null, label + ' (' + items.length + ')')),
     h('ul', {class: 'body'}, items.map(row)));
