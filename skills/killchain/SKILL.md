@@ -12,7 +12,7 @@ allowed-tools: Bash(grep:*) Bash(jq:*) Bash(gh:*) Bash(command -v uv) Bash(bash 
 
 # Security Audit Skill
 
-Security audits for any project: OWASP Top 10, CWE Top 25 2025 and CVSS v4.0, with 568+ checkpoints and 85 reference guides across 15 languages, 26 frameworks, IaC, Kubernetes, GitHub Actions, APIs, frontend and AI/LLM agents. Load references on demand; never load them all.
+Security audits for any project: OWASP Top 10, CWE Top 25 2025 and CVSS v4.0, with 569+ checkpoints and 85 reference guides across 15 languages, 26 frameworks, IaC, Kubernetes, GitHub Actions, APIs, frontend and AI/LLM agents. Load references on demand; never load them all.
 
 ## Modes
 

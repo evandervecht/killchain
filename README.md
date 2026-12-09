@@ -38,7 +38,7 @@
 </p>
 <p align="center">
   <!-- Coverage -->
-  <img alt="568 checkpoints" src="https://img.shields.io/badge/checkpoints-568-3EC6E0.svg?style=for-the-badge">
+  <img alt="569 checkpoints" src="https://img.shields.io/badge/checkpoints-569-3EC6E0.svg?style=for-the-badge">
   <img alt="15 languages" src="https://img.shields.io/badge/languages-15-3EC6E0.svg?style=for-the-badge">
   <img alt="26 frameworks" src="https://img.shields.io/badge/frameworks-26-3EC6E0.svg?style=for-the-badge">
   <img alt="7 compliance frameworks" src="https://img.shields.io/badge/compliance-7%20frameworks-3EC6E0.svg?style=for-the-badge">
@@ -54,7 +54,7 @@ It is an [Agent Skill](https://agentskills.io), so it works in Claude Code, Curs
 ## What it does
 
 - **Detects the stack** and loads only the references that match it, from 86 reference guides.
-- **Scans with 568 checkpoints:** 528 regex checks and 40 review prompts, backed by 558 vulnerable and safe test fixtures.
+- **Scans with 569 checkpoints:** 528 regex checks and 41 review prompts, backed by 558 vulnerable and safe test fixtures.
 - **Hunts in parallel:** one agent per area of the project (each service, access control, secrets and dependencies, IaC and CI). Without subagents it reviews the areas one by one.
 - **Verifies every finding:** a fresh agent tries to disprove each candidate. Only what survives is `confirmed`; the rest is `unproven`, `hardening` or `refuted`.
 - **Scores what is confirmed** with CVSS v4.0.

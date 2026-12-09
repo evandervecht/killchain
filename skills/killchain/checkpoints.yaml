@@ -3875,22 +3875,39 @@ llm_reviews:
   - id: SA-LLM-23
     domain: security
     prompt: |
-      Audit cryptographic implementations:
-      1. Check for weak algorithms (MD5, SHA1 for integrity, DES, RC4, ECB mode)
-      2. Verify authenticated encryption is used (sodium_crypto_secretbox or AES-GCM)
-      3. Look for hardcoded encryption keys or IVs
-      4. Check for proper random generation (random_bytes, not rand/mt_rand)
-      5. Verify key derivation uses HKDF or similar (not plain hash)
-      6. Check for sodium_memzero() usage to clear sensitive data from memory
-      7. Post-quantum readiness: list where RSA, ECDH/ECDSA, Ed25519 or DH protect secrets or
-         signatures that must hold past 2030 (harvest-now-decrypt-later). Check TLS configs keep
-         hybrid key exchange (X25519MLKEM768) enabled, that algorithms can be swapped (crypto agility),
-         and that PQC use is the FIPS 203/204/205 form (ML-KEM, ML-DSA, SLH-DSA), not draft Kyber/Dilithium.
-         Report missing PQC as hardening; see cryptography-guide.md "Post-Quantum Cryptography".
+      Audit cryptographic implementations, in whatever language the project uses:
+      1. Weak algorithms: MD5 or SHA-1 for integrity or signatures, DES/3DES, RC4, ECB mode, RSA under 2048 bits
+      2. Authenticated encryption: AES-GCM, ChaCha20-Poly1305 or a library AEAD (libsodium, Tink),
+         not CBC or CTR without a MAC
+      3. Hardcoded keys, IVs or salts in source, config or tests that ship
+      4. Keys, tokens and nonces from the platform CSPRNG (secrets/os.urandom, crypto.randomBytes,
+         crypto/rand, SecureRandom, random_bytes), never a general-purpose RNG
+      5. Nonce or IV reuse with the same key
+      6. Key derivation: HKDF for keys; Argon2id, scrypt, bcrypt or PBKDF2 for passwords; never a plain hash
+      7. Key handling: keys from a secret store or KMS, rotation possible, secrets cleared from memory
+         where the language allows it
+      8. Constant-time comparison of MACs, signatures and tokens
 
-      Recommended: Use sodium_crypto_secretbox for symmetric encryption
+      Prefer a high-level library (libsodium, Tink, the platform AEAD API) over hand-built primitives.
+      Post-quantum readiness is a separate review: SA-LLM-39.
     severity: error
     desc: "Verify cryptographic practices are secure"
+
+  # === POST-QUANTUM READINESS REVIEW ===
+  - id: SA-LLM-39
+    domain: security
+    prompt: |
+      Review post-quantum readiness, in whatever language the project uses:
+      1. Inventory where RSA, DH, ECDH, ECDSA or Ed25519 protect secrets or signatures that must hold
+         past 2030 (harvest-now-decrypt-later): TLS, VPN/SSH, token signing, code signing, key wrapping
+      2. TLS configs keep hybrid key exchange (X25519MLKEM768) enabled: no hand-written group or curve
+         list that drops it
+      3. PQC in use is the FIPS 203/204/205 form (ML-KEM, ML-DSA, SLH-DSA), not draft Kyber/Dilithium/SPHINCS+
+      4. Crypto agility: the algorithm is set in config or one wrapper, not hard-coded across call sites
+
+      Report gaps as hardening, never as high or critical. See cryptography-guide.md "Post-Quantum Cryptography".
+    severity: warning
+    desc: "Review post-quantum readiness (hybrid TLS, FIPS 203/204/205, crypto agility)"
 
   # === SECURITY HEADERS REVIEW ===
   - id: SA-LLM-24

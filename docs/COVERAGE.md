@@ -19,7 +19,7 @@ What the skill checks, by language, framework and platform.
 
 | | |
 |---|---|
-| Checkpoints | 568 (528 mechanical + 40 LLM review) |
+| Checkpoints | 569 (528 mechanical + 41 LLM review) |
 | Reference files | 86 |
 | Scanner modules | 32 |
 | Eval fixtures | 558 |
