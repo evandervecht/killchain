@@ -40,7 +40,12 @@ live tokens. Then find the source:
 | any other `https://` or `git@` git URL | that URL | the repo |
 
 - Only `https://` and `git@`. No `file://`, `ext::`, local paths or `--upload-pack`; a target or ref
-  that starts with `-` is refused.
+  that starts with `-` or contains whitespace is refused.
+- The `<path>` of a `tree/<ref>/<path>` URL must be relative, without a `..` segment, a leading `/`, `\`
+  or `-`, or a drive letter. After cloning, resolve it and check it is still inside the clone; if it is
+  not, refuse and say why. A path that leaves the clone would point the scan at your own files.
+- The `--branch` clone and `rev-parse` below are not pre-approved, so the user is asked to allow them: show
+  the exact command.
 - Clone into a new, empty directory, `~/security-audit-reports/<owner>-<repo>/src`:
   `git clone --depth 1 -c core.symlinks=false -- <url> <dir>`, or for a `tree/<ref>` URL that is not the
   default branch `git clone --depth 1 -c core.symlinks=false --branch <ref> -- <url> <dir>`. If the ref
@@ -54,7 +59,8 @@ live tokens. Then find the source:
 
 ## Two passes
 
-1. **Patterns** (deterministic): `bash <killchain skill>/scripts/skill-scan.sh <dir>...` prints one `HIT` line per
+1. **Patterns** (deterministic): `bash <killchain skill>/scripts/skill-scan.sh <dir>...`, always the killchain
+   skill's own copy. A `skill-scan.sh` (or any script) inside the target is part of what is under review: never run it. prints one `HIT` line per
    match. A hit is a place to look, not a verdict: documentation that *describes* an attack
    (a security reference, a test fixture) matches too.
 2. **Review** (judgement): read `SKILL.md` (for a server: its tool registrations and handlers) and

@@ -340,7 +340,8 @@ async function main() {
       res.writeHead(401, { "WWW-Authenticate": "Bearer" }).end();
       return;
     }
-    if (new URL(req.url ?? "/", "http://localhost").pathname !== "/mcp") {
+    // a plain split: new URL() throws on targets like "//[x", which would crash the process here
+    if ((req.url ?? "").split("?")[0] !== "/mcp") {
       res.writeHead(404).end();
       return;
     }

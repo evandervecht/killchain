@@ -3,6 +3,7 @@
 import { test, after, before } from "node:test";
 import assert from "node:assert/strict";
 import { spawn, spawnSync } from "node:child_process";
+import { request as httpRequest } from "node:http";
 import { mkdtempSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -49,6 +50,17 @@ test("refuses to start without a long token", () => {
 test("rejects a missing or wrong token", async () => {
   assert.equal((await rpc("tools/list", {}, null)).status, 401);
   assert.equal((await rpc("tools/list", {}, "x".repeat(40))).status, 401);
+});
+
+test("a malformed request target gets 404 and the server stays up", async () => {
+  const status = await new Promise((resolve, reject) => {
+    const req = httpRequest({ host: "127.0.0.1", port: PORT, path: "//[x", method: "POST",
+      headers: { Authorization: `Bearer ${TOKEN}` } }, (res) => { res.resume(); resolve(res.statusCode); });
+    req.on("error", reject);
+    req.end();
+  });
+  assert.equal(status, 404);
+  assert.equal((await rpc("tools/list", {})).status, 200);
 });
 
 test("lists tools without the Docker sandbox", async () => {
